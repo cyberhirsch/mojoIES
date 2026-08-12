@@ -2,7 +2,8 @@
 
 import bpy
 from bpy.props import (
-    BoolProperty, EnumProperty, FloatProperty, PointerProperty, StringProperty,
+    BoolProperty, EnumProperty, FloatProperty, IntProperty, PointerProperty,
+    StringProperty,
 )
 from bpy.types import PropertyGroup
 
@@ -46,10 +47,12 @@ def _on_field(self, context):
 
 
 def _on_exposure(self, context):
+    """Exposure only affects the beam render, so skip the full rebuild."""
     from . import preview
-    photo = core.current_photometry(self)
     try:
-        preview.draw_beam(photo, self.exposure)
+        photo = core.current_photometry(self)
+        preview.draw_beam(photo, self.exposure,
+                          preview.resolution_for(self.preview_scale))
     except Exception:
         pass
     core.tag_redraw()
@@ -110,6 +113,11 @@ class MOJOIES_Props(PropertyGroup):
     exposure: FloatProperty(
         name="Exposure", description="Preview exposure in stops",
         default=0.0, min=-4.0, max=4.0, update=_on_exposure,
+    )
+    preview_scale: IntProperty(
+        name="Preview Size",
+        description="How large the preview images are drawn, in UI units",
+        default=7, min=3, max=20, update=_on_change,
     )
 
     loaded_text: PointerProperty(

@@ -15,13 +15,30 @@ LUT_STEP = 0.05
 _pcoll = None
 _POLAR = 'mojo_polar'
 _BEAM = 'mojo_beam'
+_CURVE = 'mojo_curve_plot'
+_KEYS = (_POLAR, _BEAM, _CURVE)
+
+
+def resolution_for(scale):
+    """Render resolution to match the size the preview is drawn at.
+
+    template_icon measures in UI units, so a large scale on a wide sidebar
+    would visibly soften a fixed 256px image.
+    """
+    if scale <= 6:
+        return 160
+    if scale <= 11:
+        return 256
+    if scale <= 16:
+        return 384
+    return 512
 
 
 def _ensure_collection():
     global _pcoll
     if _pcoll is None:
         _pcoll = bpy.utils.previews.new()
-    for key in (_POLAR, _BEAM):
+    for key in _KEYS:
         if key not in _pcoll:
             p = _pcoll.new(key)
             p.image_size = (SIZE, SIZE)
@@ -29,12 +46,12 @@ def _ensure_collection():
 
 
 def icon_ids():
-    """(polar, beam) icon ids for layout.template_icon, or (0, 0) if unavailable."""
+    """(polar, beam, curve) icon ids for template_icon, zeros if unavailable."""
     try:
         pcoll = _ensure_collection()
-        return pcoll[_POLAR].icon_id, pcoll[_BEAM].icon_id
+        return (pcoll[_POLAR].icon_id, pcoll[_BEAM].icon_id, pcoll[_CURVE].icon_id)
     except Exception:
-        return 0, 0
+        return 0, 0, 0
 
 
 def _store(key, rgb):
@@ -58,9 +75,9 @@ def _sample_lut(lut, theta_deg):
     return lut[idx]
 
 
-def render_polar(photo):
+def render_polar(photo, size=SIZE):
     """Filled polar distribution with rings, spokes and a bright outline."""
-    n = SIZE
+    n = size
     img = np.zeros((n, n, 3), dtype=np.float32)
     peak = photo.max_candela()
     if peak <= 0.0:
@@ -108,9 +125,9 @@ def render_polar(photo):
     return img
 
 
-def render_beam(photo, exposure=0.0):
+def render_beam(photo, exposure=0.0, size=SIZE):
     """Inverse-square wall wash, gamma encoded, matching the web preview."""
-    n = SIZE
+    n = size
     peak = photo.max_candela()
     if peak <= 0.0:
         return np.zeros((n, n, 3), dtype=np.float32)
@@ -147,16 +164,62 @@ def render_beam(photo, exposure=0.0):
     return img
 
 
+def render_curve(photo, v_max=180.0, size=SIZE):
+    """Relative intensity against vertical angle, the read-only curve trace.
+
+    Drawn rather than plotted with text: previews are raw pixel buffers with no
+    way to render labels, so the grid carries the scale — verticals every 30
+    degrees, horizontals every 25%.
+    """
+    n = size
+    img = np.zeros((n, n, 3), dtype=np.float32)
+
+    pad = max(3, n // 48)
+    x0, x1 = pad, n - 1 - pad
+    y_bottom, y_top = n - 1 - pad, pad
+    v_max = float(v_max) or 180.0
+
+    for frac in (0.25, 0.5, 0.75, 1.0):
+        y = int(round(y_bottom + (y_top - y_bottom) * frac))
+        img[y, x0:x1 + 1] = 0.10
+    img[y_bottom, x0:x1 + 1] = 0.24                     # baseline
+    for k in range(0, int(v_max // 30) + 1):
+        x = int(round(x0 + (x1 - x0) * (k * 30.0 / v_max)))
+        img[y_top:y_bottom + 1, min(x, x1)] = 0.10
+
+    peak = photo.max_candela()
+    if peak <= 0.0:
+        return img
+
+    width = x1 - x0 + 1
+    values = np.array([photo.sample(0, a) for a in
+                       np.linspace(0.0, v_max, width)], dtype=np.float32) / peak
+    ys = np.round(y_bottom + (y_top - y_bottom) * np.clip(values, 0.0, 1.0)
+                  ).astype(np.int32)
+
+    for i in range(width):
+        col = x0 + i
+        img[ys[i]:y_bottom + 1, col] = np.maximum(img[ys[i]:y_bottom + 1, col], 0.09)
+        nxt = ys[i + 1] if i + 1 < width else ys[i]
+        lo, hi = (ys[i], nxt) if ys[i] <= nxt else (nxt, ys[i])
+        img[lo:hi + 1, col] = 1.0                       # unbroken stroke
+    return img
+
+
 # The rasterisers above are pure numpy so they can be exercised headlessly;
-# only the two wrappers below touch Blender's preview system, which does not
-# exist in background mode.
+# only the wrappers below touch Blender's preview system, which does not exist
+# in background mode.
 
-def draw_polar(photo):
-    _store(_POLAR, render_polar(photo))
+def draw_polar(photo, size=SIZE):
+    _store(_POLAR, render_polar(photo, size))
 
 
-def draw_beam(photo, exposure=0.0):
-    _store(_BEAM, render_beam(photo, exposure))
+def draw_beam(photo, exposure=0.0, size=SIZE):
+    _store(_BEAM, render_beam(photo, exposure, size))
+
+
+def draw_curve(photo, v_max=180.0, size=SIZE):
+    _store(_CURVE, render_curve(photo, v_max, size))
 
 
 def unregister_previews():

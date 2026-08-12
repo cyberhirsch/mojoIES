@@ -105,29 +105,39 @@ class MOJOIES_PT_profile(MOJOIES_PT_base, Panel):
 
 
 class MOJOIES_PT_curve(MOJOIES_PT_base, Panel):
+    """Always present: the editable widget on a custom curve, otherwise a
+    read-only trace of whatever distribution is currently active."""
+
     bl_label = "Intensity Curve"
     bl_parent_id = 'MOJOIES_PT_main'
-
-    @classmethod
-    def poll(cls, context):
-        props = context.scene.mojo_ies
-        return props.source == 'GENERATE' and props.profile == 'CUSTOM'
 
     def draw(self, context):
         layout = self.layout
         props = context.scene.mojo_ies
-        node = core.get_curve_node()
+        editable = props.source == 'GENERATE' and props.profile == 'CUSTOM'
 
-        layout.label(text="0° nadir on the left, %s° on the right"
-                          % props.v_max)
-        layout.template_curve_mapping(node, 'mapping',
-                                      type='NONE' if len(node.mapping.curves) == 1
-                                      else 'COLOR')
-        row = layout.row(align=True)
-        row.operator('mojo_ies.bake_curve', text="Bake Distribution", icon='FCURVE')
-        row.operator('mojo_ies.reset_curve', icon='LOOP_BACK')
-        layout.label(text="Point handles set the interpolation", icon='INFO')
-        layout.operator('mojo_ies.refresh', icon='FILE_REFRESH')
+        if editable:
+            node = core.get_curve_node()
+            layout.label(text="0° nadir on the left, %s° on the right" % props.v_max)
+            layout.template_curve_mapping(
+                node, 'mapping',
+                type='NONE' if len(node.mapping.curves) == 1 else 'COLOR')
+            row = layout.row(align=True)
+            row.operator('mojo_ies.bake_curve', text="Bake Distribution", icon='FCURVE')
+            row.operator('mojo_ies.reset_curve', icon='LOOP_BACK')
+            layout.label(text="Point handles set the interpolation", icon='INFO')
+            layout.operator('mojo_ies.refresh', icon='FILE_REFRESH')
+            return
+
+        curve_icon = preview.icon_ids()[2]
+        if curve_icon:
+            layout.template_icon(icon_value=curve_icon,
+                                 scale=float(props.preview_scale))
+        else:
+            layout.label(text="Preview unavailable", icon='ERROR')
+        layout.label(text="0° nadir to %s°, gridded every 30°"
+                          % (props.v_max if props.source == 'GENERATE' else "180"))
+        layout.operator('mojo_ies.bake_curve', text="Edit as Curve", icon='FCURVE')
 
 
 class MOJOIES_PT_preview(MOJOIES_PT_base, Panel):
@@ -138,16 +148,18 @@ class MOJOIES_PT_preview(MOJOIES_PT_base, Panel):
         layout = self.layout
         props = context.scene.mojo_ies
 
-        polar_icon, beam_icon = preview.icon_ids()
+        polar_icon, beam_icon, _ = preview.icon_ids()
         if polar_icon and beam_icon:
+            scale = float(props.preview_scale)
             row = layout.row(align=True)
             for icon, caption in ((polar_icon, "Polar"), (beam_icon, "Beam")):
                 col = row.column(align=True)
-                col.template_icon(icon_value=icon, scale=7.0)
+                col.template_icon(icon_value=icon, scale=scale)
                 col.label(text=caption)
         else:
             layout.label(text="Preview unavailable", icon='ERROR')
 
+        layout.prop(props, 'preview_scale', slider=True)
         layout.prop(props, 'exposure', slider=True)
 
 

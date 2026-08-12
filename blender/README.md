@@ -60,8 +60,17 @@ Smooth (no overshoot between points), **Auto** gives a rounder, freer curve, and
 change its handle type. **Bake Distribution** converts whichever profile is
 active — including a loaded file — into editable points.
 
-**Preview.** The polar diagram and the inverse-square beam render are rasterised
-into the panel and update as you drag. Exposure is in stops.
+**Preview.** The polar diagram, the inverse-square beam render and the intensity
+curve are rasterised into the panel and update as you drag. Exposure is in
+stops, and **Preview Size** scales all three — the render resolution steps up
+with it, so a large preview stays sharp rather than being an upscaled thumbnail.
+
+The intensity curve is always visible. On a Custom Curve profile it is Blender's
+editable curve widget; on every other profile, and on a loaded file, it is a
+read-only trace of the distribution currently in effect, with **Edit as Curve**
+to convert. These are pixel buffers rather than plots, so there is no way to
+draw axis labels — the grid carries the scale instead: verticals every 30° from
+0° nadir on the left, horizontals every 25% of peak.
 
 **Photometrics.** Integrated luminous flux, peak candela, and the 50% beam and
 10% field angles, measured from the actual distribution.
@@ -148,7 +157,7 @@ matters for the exported file rather than for the viewport.
 |---|---|
 | `photometry.py` | Distribution model, flux integration, beam/field measurement. No `bpy` imports. |
 | `ies_io.py` | LM-63 parser and writer. No `bpy` imports. |
-| `preview.py` | numpy rasterisers for the polar and beam images. |
+| `preview.py` | numpy rasterisers for the polar, beam and curve images. |
 | `core.py` | Curve datablock, loaded-file cache, and the rebuild that keeps everything in step. |
 | `properties.py` | Scene settings. |
 | `operators.py` | Import, export, apply, bake, reset. |

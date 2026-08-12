@@ -164,8 +164,11 @@ def rebuild(props, redraw=True):
     props['stat_field'] = photo.width_at(0.1)
 
     try:
-        preview.draw_polar(photo)
-        preview.draw_beam(photo, props.exposure)
+        size = preview.resolution_for(props.preview_scale)
+        v_end = photo.v_angles[-1] if photo.v_angles else float(props.v_max)
+        preview.draw_polar(photo, size)
+        preview.draw_beam(photo, props.exposure, size)
+        preview.draw_curve(photo, v_end, size)
     except Exception:
         pass
 
