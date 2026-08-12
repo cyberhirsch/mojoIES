@@ -70,6 +70,14 @@ more.
 lumens. Generated files carry the `[_MOJO]` keyword holding the parameters, so
 they reopen fully editable in either the addon or the web tool.
 
+## Presets
+
+The sixty profiles in [`../presets`](../presets) are ordinary `.ies` files —
+import one and, because they carry the `[_MOJO]` keyword, it arrives as an
+editable profile with its generator settings intact rather than a fixed grid.
+With **Apply to Active Light** enabled, importing wires it into the selected
+light in one step.
+
 ## Renderer note
 
 IES textures are a **Cycles** feature. EEVEE ignores the node and the light

@@ -585,8 +585,14 @@ function parseIES(text){
    IES export (LM-63-2002)
    ============================================================ */
 function fmt(n){ return (Math.abs(n)>=100||Number.isInteger(n)) ? String(Math.round(n)) : String(Math.round(n*100)/100); }
-function wrap(nums, per){
-  const out=[]; for(let i=0;i<nums.length;i+=per) out.push(nums.slice(i,i+per).map(fmt).join(' '));
+/* Six significant figures, for angles and candela. The compact form above
+   rounds anything at or over 100 to an integer, which is fine for header
+   dimensions but destructive for grid data: it turns a 102.5 degree vertical
+   angle into 102, and quantises candela by up to half a unit. */
+function fmtPrecise(n){ return Number.isInteger(n) ? String(n) : Number(n.toPrecision(6)).toString(); }
+function wrap(nums, per, f){
+  f = f || fmt;
+  const out=[]; for(let i=0;i<nums.length;i+=per) out.push(nums.slice(i,i+per).map(f).join(' '));
   return out.join('\n');
 }
 function buildIES(){
@@ -628,9 +634,9 @@ function buildIES(){
   const L=[...head, 'TILT=NONE'];
   L.push(`1 ${flux} 1 ${ph.vAngles.length} ${ph.hAngles.length} ${ptype} ${units} ${fmt(dims[0])} ${fmt(dims[1])} ${fmt(dims[2])}`);
   L.push(`1 1 ${fmt(watts)}`);
-  L.push(wrap(ph.vAngles,13));
-  L.push(wrap(ph.hAngles,13));
-  for(const row of ph.candela) L.push(wrap(row,10));
+  L.push(wrap(ph.vAngles,13,fmtPrecise));
+  L.push(wrap(ph.hAngles,13,fmtPrecise));
+  for(const row of ph.candela) L.push(wrap(row,10,fmtPrecise));
   return L.join('\n')+'\n';
 }
 

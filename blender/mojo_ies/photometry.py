@@ -78,6 +78,56 @@ def rel_intensity(theta, profile, beam, field, hot, curve_eval=None):
     return base * shape
 
 
+def pchip_evaluator(points):
+    """Monotone cubic interpolation over (angle, value) pairs.
+
+    The same curve the web build uses in Smooth mode, so a profile defined by
+    control points evaluates identically outside Blender.
+    """
+    pts = sorted(points, key=lambda p: p[0])
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    n = len(pts)
+    if n == 0:
+        return lambda t: 0.0
+    if n == 1:
+        return lambda t: ys[0]
+
+    h, d = [], []
+    for i in range(n - 1):
+        step = xs[i + 1] - xs[i] or 1e-6
+        h.append(step)
+        d.append((ys[i + 1] - ys[i]) / step)
+
+    m = [0.0] * n
+    m[0], m[n - 1] = d[0], d[-1]
+    for i in range(1, n - 1):
+        if d[i - 1] * d[i] <= 0.0:
+            m[i] = 0.0
+        else:
+            w1 = 2.0 * h[i] + h[i - 1]
+            w2 = h[i] + 2.0 * h[i - 1]
+            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+
+    def evaluate(t):
+        if t <= xs[0]:
+            return ys[0]
+        if t >= xs[-1]:
+            return ys[-1]
+        i = 0
+        while i < n - 2 and t > xs[i + 1]:
+            i += 1
+        s = (t - xs[i]) / h[i]
+        s2 = s * s
+        s3 = s2 * s
+        return ((2 * s3 - 3 * s2 + 1) * ys[i]
+                + (s3 - 2 * s2 + s) * h[i] * m[i]
+                + (-2 * s3 + 3 * s2) * ys[i + 1]
+                + (s3 - s2) * h[i] * m[i + 1])
+
+    return evaluate
+
+
 class Photometry:
     """A candela grid: vertical angles, horizontal angles, candela[h][v]."""
 

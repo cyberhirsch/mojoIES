@@ -126,15 +126,29 @@ def parse_ies(text):
 # ---------------------------------------------------------------------------
 
 def _fmt(n):
+    """Compact form for angles and header values."""
     if abs(n) >= 100.0 or float(n).is_integer():
         return str(int(round(n)))
     return str(round(n, 2))
 
 
-def _wrap(values, per_line):
+def _fmt_precise(n):
+    """Six significant figures, used for angles and candela.
+
+    The compact form above rounds anything at or over 100 to an integer, which
+    is fine for header dimensions but destructive for grid data: it turns a
+    102.5 degree vertical angle into 102, and quantises candela by up to half a
+    unit so the written peak no longer matches the profile it came from.
+    """
+    if float(n).is_integer():
+        return str(int(n))
+    return '%.6g' % n
+
+
+def _wrap(values, per_line, formatter=_fmt):
     out = []
     for i in range(0, len(values), per_line):
-        out.append(' '.join(_fmt(v) for v in values[i:i + per_line]))
+        out.append(' '.join(formatter(v) for v in values[i:i + per_line]))
     return '\n'.join(out)
 
 
@@ -153,10 +167,10 @@ def build_ies(photo, watts, keywords=None, photometric_type=1, units_type=2,
         _fmt(dims[0]), _fmt(dims[1]), _fmt(dims[2]),
     ))
     lines.append('1 1 %s' % _fmt(watts))
-    lines.append(_wrap(photo.v_angles, 13))
-    lines.append(_wrap(photo.h_angles, 13))
+    lines.append(_wrap(photo.v_angles, 13, _fmt_precise))
+    lines.append(_wrap(photo.h_angles, 13, _fmt_precise))
     for row in photo.candela:
-        lines.append(_wrap(row, 10))
+        lines.append(_wrap(row, 10, _fmt_precise))
     return '\n'.join(lines) + '\n'
 
 

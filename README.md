@@ -63,6 +63,27 @@ reopening one restores the full editable state — profile, angles, curve mode,
 points, and bezier handles — instead of a frozen candela grid. Other software
 ignores the keyword, and files from other sources open normally.
 
+## Preset library
+
+Sixty ready-made profiles live in [`presets/`](presets) — theatrical lanterns,
+film and TV fixtures, architectural downlights, decorative practicals and
+exterior floods, each named and documented with its measured flux, peak
+candela, and beam and field angles in
+[presets/README.md](presets/README.md). They are ordinary `.ies` files, so they
+drop straight into any renderer; they also carry the `[_MOJO]` keyword, so
+opening one here or in the addon gives you an editable profile to adjust rather
+than a fixed grid.
+
+Rebuild or extend the library by editing the catalogue at the top of
+[`presets/build_presets.py`](presets/build_presets.py) and running:
+
+```bash
+python presets/build_presets.py
+```
+
+Every file is re-parsed and checked against the profile it came from as it is
+written.
+
 ## Blender addon
 
 The same tool as a Blender addon lives in [`blender/`](blender), so profiles can
