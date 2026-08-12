@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-LANTERN_SOFT
 [LUMINAIRE] Lantern Soft
 [OTHER] Decorative - Slight waist bias, gentle everywhere
-[_MOJO] {"profile":"custom","beam":140.0,"field":180.0,"hot":0.0,"peakSlider":0.2566,"watts":40.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.82},{"a":40,"v":1.0},{"a":85,"v":0.66},{"a":130,"v":0.4},{"a":180,"v":0.32}]}
+[_MOJO] {"profile":"custom","beam":140.0,"field":180.0,"hot":0.0,"peakCd":420.0,"peakSlider":0.2566,"watts":40.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.82},{"a":40,"v":1.0},{"a":85,"v":0.66},{"a":130,"v":0.4},{"a":180,"v":0.32}]}
 TILT=NONE
 1 3448 1 73 1 1 2 0 0 0
 1 1 40

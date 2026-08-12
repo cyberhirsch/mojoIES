@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-SNOOT_TIGHT_7
 [LUMINAIRE] Snoot Tight 7
 [OTHER] Studio & FX - Very tight pool, steep shoulder
-[_MOJO] {"profile":"narrow","beam":7.0,"field":9.0,"hot":1.2,"peakSlider":0.81744,"watts":150.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"narrow","beam":7.0,"field":9.0,"hot":1.2,"peakCd":44000.0,"peakSlider":0.81744,"watts":150.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 375 1 73 1 1 2 0 0 0
 1 1 150

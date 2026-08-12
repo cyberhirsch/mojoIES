@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-UPLIGHT_GRAZE_10
 [LUMINAIRE] Uplight Graze 10
 [OTHER] Exterior - Tight facade graze
-[_MOJO] {"profile":"narrow","beam":10.0,"field":15.0,"hot":0.6,"peakSlider":0.6877,"watts":20.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"narrow","beam":10.0,"field":15.0,"hot":0.6,"peakCd":15000.0,"peakSlider":0.6877,"watts":20.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 423 1 73 1 1 2 0 0 0
 1 1 20

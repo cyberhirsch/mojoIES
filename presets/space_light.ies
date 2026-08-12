@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-SPACE_LIGHT
 [LUMINAIRE] Space Light
 [OTHER] Film & TV - Overhead ambient, skirted sides
-[_MOJO] {"profile":"custom","beam":140.0,"field":180.0,"hot":0.0,"peakSlider":0.44476,"watts":6000.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":1.0},{"a":40,"v":0.92},{"a":75,"v":0.6},{"a":100,"v":0.18},{"a":130,"v":0.03},{"a":180,"v":0.0}]}
+[_MOJO] {"profile":"custom","beam":140.0,"field":180.0,"hot":0.0,"peakCd":2000.0,"peakSlider":0.44476,"watts":6000.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":1.0},{"a":40,"v":0.92},{"a":75,"v":0.6},{"a":100,"v":0.18},{"a":130,"v":0.03},{"a":180,"v":0.0}]}
 TILT=NONE
 1 10421 1 73 1 1 2 0 0 0
 1 1 6000

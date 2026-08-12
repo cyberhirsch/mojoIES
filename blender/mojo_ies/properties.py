@@ -87,7 +87,8 @@ class MOJOIES_Props(PropertyGroup):
     )
     peak_candela: FloatProperty(
         name="Peak Intensity", description="Candela on the beam axis",
-        default=4787.0, min=1.0, soft_max=200000.0, unit='NONE', update=_on_change,
+        default=4787.0, min=0.001, soft_min=1.0, soft_max=1000000.0,
+        unit='NONE', update=_on_change,
     )
     watts: FloatProperty(
         name="Input Watts", description="Lamp wattage written to the file header",

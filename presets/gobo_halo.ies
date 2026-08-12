@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-GOBO_HALO
 [LUMINAIRE] Gobo Halo
 [OTHER] Studio & FX - Tight ring for projected haloes
-[_MOJO] {"profile":"donut","beam":52.0,"field":74.0,"hot":0.0,"peakSlider":0.59231,"watts":400.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"donut","beam":52.0,"field":74.0,"hot":0.0,"peakCd":6800.0,"peakSlider":0.59231,"watts":400.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 4486 1 73 1 1 2 0 0 0
 1 1 400

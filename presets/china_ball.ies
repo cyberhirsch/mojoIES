@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-CHINA_BALL
 [LUMINAIRE] China Ball
 [OTHER] Film & TV - Paper globe: broad, slight downward bias
-[_MOJO] {"profile":"custom","beam":120.0,"field":180.0,"hot":0.0,"peakSlider":0.34849,"watts":200.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":1.0},{"a":45,"v":0.95},{"a":90,"v":0.72},{"a":130,"v":0.42},{"a":180,"v":0.3}]}
+[_MOJO] {"profile":"custom","beam":120.0,"field":180.0,"hot":0.0,"peakCd":900.0,"peakSlider":0.34849,"watts":200.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":1.0},{"a":45,"v":0.95},{"a":90,"v":0.72},{"a":130,"v":0.42},{"a":180,"v":0.3}]}
 TILT=NONE
 1 7804 1 73 1 1 2 0 0 0
 1 1 200

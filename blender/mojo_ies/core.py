@@ -58,18 +58,28 @@ def _init_curve(node):
                             (0.39, 0.04), (0.56, 0.0), (1.0, 0.0)])
 
 
-def set_curve_points(node, points):
-    """Replace the curve with normalised (x, y) pairs, x and y in 0..1."""
+def set_curve_points(node, points, handles=None):
+    """Replace the curve with normalised (x, y) pairs, x and y in 0..1.
+
+    `handles` optionally gives a per-point handle type, which is how a saved
+    preset carries its interpolation.
+    """
     curve = curve_of(node)
     points = sorted(points, key=lambda p: p[0])
     while len(curve.points) > max(2, len(points)):
         curve.points.remove(curve.points[-2])
     while len(curve.points) < len(points):
         curve.points.new(0.5, 0.5)
-    for pt, (x, y) in zip(curve.points, points):
+    valid = {'AUTO', 'AUTO_CLAMPED', 'VECTOR'}
+    for i, (pt, (x, y)) in enumerate(zip(curve.points, points)):
         pt.location = (clamp(x, 0.0, 1.0), clamp(y, 0.0, 1.0))
-        pt.handle_type = 'AUTO_CLAMPED'
+        kind = handles[i] if handles and i < len(handles) else 'AUTO_CLAMPED'
+        pt.handle_type = kind if kind in valid else 'AUTO_CLAMPED'
     node.mapping.update()
+
+
+def curve_handle_types(node):
+    return [pt.handle_type for pt in curve_of(node).points]
 
 
 def curve_evaluator(node, v_max):

@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-FOLLOWSPOT_HARD_8
 [LUMINAIRE] Followspot Hard 8
 [OTHER] Theatrical - Sharp iris, minimal spill
-[_MOJO] {"profile":"narrow","beam":8.0,"field":11.0,"hot":0.75,"peakSlider":0.84652,"watts":1200.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"narrow","beam":8.0,"field":11.0,"hot":0.75,"peakCd":56000.0,"peakSlider":0.84652,"watts":1200.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 707 1 73 1 1 2 0 0 0
 1 1 1200

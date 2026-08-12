@@ -17,7 +17,7 @@ bl_info = {
 
 import bpy
 
-from . import core, operators, preview, properties, ui
+from . import core, gallery, operators, preview, properties, ui
 
 
 def _startup(*args):
@@ -42,6 +42,7 @@ def _on_load(dummy):
 def register():
     properties.register()
     operators.register()
+    gallery.register()
     ui.register()
     bpy.app.handlers.load_post.append(_on_load)
     bpy.app.timers.register(_startup, first_interval=0.1)
@@ -53,6 +54,7 @@ def unregister():
     if bpy.app.timers.is_registered(_startup):
         bpy.app.timers.unregister(_startup)
     ui.unregister()
+    gallery.unregister()
     operators.unregister()
     properties.unregister()
     preview.unregister_previews()

@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-SOFT_POOL_60
 [LUMINAIRE] Soft Pool 60
 [OTHER] Studio & FX - Flat wide pool, softened rim
-[_MOJO] {"profile":"uniform","beam":60.0,"field":72.0,"hot":0.05,"peakSlider":0.4976,"watts":300.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"uniform","beam":60.0,"field":72.0,"hot":0.05,"peakCd":3100.0,"peakSlider":0.4976,"watts":300.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 3030 1 73 1 1 2 0 0 0
 1 1 300

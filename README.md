@@ -44,6 +44,13 @@ Double-click adds or removes a point in either mode.
   judge falloff and spill the way you would look at a reference photo.
 - Intensity curve with the editable points.
 
+**Preset gallery.** The **Presets** button opens a searchable gallery of the
+sixty shipped profiles, each drawn as a live polar thumbnail so you pick by
+shape rather than by name. **Save Preset** stores the current settings in the
+browser under *My Presets*, alongside the built-in ones, and they can be
+deleted from the same gallery. Saved presets keep the full curve, including
+bezier handles.
+
 **Photometrics.** Integrated luminous flux, peak candela, and the 50% beam and
 10% field angles, recomputed on every change. Flux integration accounts for
 quadrant and bilateral symmetry in multi-plane files rather than assuming
@@ -126,6 +133,10 @@ lumen figures, so the Peak Intensity slider matters there.
   distribution at the 50% and 10% thresholds, so they reflect the actual curve
   rather than the slider values — useful when the hotspot control has reshaped
   the falloff.
+- Peak intensity spans 1 cd to 1 Mcd, which covers a candle at one end and a
+  beacon at the other. Files record an absolute `peakCd`; the older `peakSlider`
+  value is still written and still read, so profiles saved before that range
+  widened open unchanged.
 
 ## Interface
 

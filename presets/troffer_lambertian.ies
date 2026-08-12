@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-TROFFER_LAMBERTIAN
 [LUMINAIRE] Troffer Lambertian
 [OTHER] Architectural - Ideal cosine emitter, flat ceiling fitting
-[_MOJO] {"profile":"lambert","beam":120.0,"field":180.0,"hot":0.0,"peakSlider":0.37268,"watts":36.0,"vmax":90,"step":2.5}
+[_MOJO] {"profile":"lambert","beam":120.0,"field":180.0,"hot":0.0,"peakCd":1100.0,"peakSlider":0.37268,"watts":36.0,"vmax":90,"step":2.5}
 TILT=NONE
 1 3455 1 37 1 1 2 0 0 0
 1 1 36

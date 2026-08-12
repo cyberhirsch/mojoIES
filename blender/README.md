@@ -72,7 +72,21 @@ they reopen fully editable in either the addon or the web tool.
 
 ## Presets
 
-The sixty profiles in [`../presets`](../presets) are ordinary `.ies` files —
+**Presets** opens the gallery: *Search Presets…* for a type-to-filter list, or
+browse the six families as submenus. **Save Preset** (the `+` button) stores the
+current settings under *My Presets*, written to your Blender config rather than
+the .blend, so they follow you between files; delete them from the bottom of the
+same menu. A saved custom curve keeps its per-point handle types, which is what
+carries the interpolation.
+
+The shipped profiles are authored as monotone cubic curves, while Blender's
+curve widget interpolates its own bezier handles. Applying one of the thirteen
+curve-based presets therefore *fits* Blender's curve to the original rather than
+copying its control points — within 0.5% of peak, spending more points only on
+the shapes that need them. The analytic presets are reproduced exactly. Either
+way the exported .ies is generated from what you see in the panel.
+
+The sixty profiles in [`../presets`](../presets) are also ordinary `.ies` files —
 import one and, because they carry the `[_MOJO]` keyword, it arrives as an
 editable profile with its generator settings intact rather than a fixed grid.
 With **Apply to Active Light** enabled, importing wires it into the selected
@@ -96,6 +110,8 @@ matters for the exported file rather than for the viewport.
 | `core.py` | Curve datablock, loaded-file cache, and the rebuild that keeps everything in step. |
 | `properties.py` | Scene settings. |
 | `operators.py` | Import, export, apply, bake, reset. |
+| `gallery.py` | Preset gallery, user-saved presets, curve fitting. |
+| `preset_data.py` | Generated catalogue — rebuilt by `presets/build_presets.py`. |
 | `ui.py` | Panels and menu entries. |
 
 The two modules that carry the actual photometry are free of Blender imports and

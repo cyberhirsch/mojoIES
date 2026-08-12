@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-DOWNLIGHT_WIDE_40
 [LUMINAIRE] Downlight Wide 40
 [OTHER] Architectural - Wide spacing downlight
-[_MOJO] {"profile":"flood","beam":40.0,"field":54.0,"hot":0.35,"peakSlider":0.48095,"watts":18.0,"vmax":90,"step":2.5}
+[_MOJO] {"profile":"flood","beam":40.0,"field":54.0,"hot":0.35,"peakCd":2700.0,"peakSlider":0.48095,"watts":18.0,"vmax":90,"step":2.5}
 TILT=NONE
 1 1137 1 37 1 1 2 0 0 0
 1 1 18

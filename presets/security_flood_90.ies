@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-SECURITY_FLOOD_90
 [LUMINAIRE] Security Flood 90
 [OTHER] Exterior - Wide short-throw security fitting
-[_MOJO] {"profile":"wide","beam":90.0,"field":124.0,"hot":0.2,"peakSlider":0.62062,"watts":150.0,"vmax":90,"step":2.5}
+[_MOJO] {"profile":"wide","beam":90.0,"field":124.0,"hot":0.2,"peakCd":8600.0,"peakSlider":0.62062,"watts":150.0,"vmax":90,"step":2.5}
 TILT=NONE
 1 19435 1 37 1 1 2 0 0 0
 1 1 150

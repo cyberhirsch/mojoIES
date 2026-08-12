@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-PENDANT_DIFFUSE
 [LUMINAIRE] Pendant Diffuse
 [OTHER] Decorative - Downward bias with a little uplight
-[_MOJO] {"profile":"custom","beam":120.0,"field":180.0,"hot":0.0,"peakSlider":0.37804,"watts":60.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":1.0},{"a":40,"v":0.92},{"a":72,"v":0.6},{"a":95,"v":0.34},{"a":140,"v":0.3},{"a":180,"v":0.32}]}
+[_MOJO] {"profile":"custom","beam":120.0,"field":180.0,"hot":0.0,"peakCd":1150.0,"peakSlider":0.37804,"watts":60.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":1.0},{"a":40,"v":0.92},{"a":72,"v":0.6},{"a":95,"v":0.34},{"a":140,"v":0.3},{"a":180,"v":0.32}]}
 TILT=NONE
 1 7501 1 73 1 1 2 0 0 0
 1 1 60

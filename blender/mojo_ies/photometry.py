@@ -30,19 +30,24 @@ PRESETS = {
     'DONUT':   (60.0, 90.0, 0.0),
 }
 
-# The web build stores peak intensity as a 0..1 slider over a log range.
-# Keep the mapping so the [_MOJO] keyword round-trips between the two.
-PEAK_MIN = 50.0
-PEAK_RANGE = 4000.0
+# The web build drives peak intensity from a logarithmic slider. Files record
+# an absolute peakCd, which is authoritative; these constants only exist to read
+# the peakSlider written by profiles made before that, whose range started at
+# 50 cd and so could not express anything dimmer.
+LEGACY_PEAK_MIN = 50.0
+LEGACY_PEAK_RANGE = 4000.0
 
 
 def peak_slider_to_cd(s):
-    return PEAK_MIN * (PEAK_RANGE ** clamp(s, 0.0, 1.0))
+    """Candela from a legacy 0..1 peakSlider value."""
+    return LEGACY_PEAK_MIN * (LEGACY_PEAK_RANGE ** clamp(s, 0.0, 1.0))
 
 
 def cd_to_peak_slider(cd):
+    """Legacy 0..1 peakSlider for a candela value, for older readers."""
     cd = max(cd, 1e-6)
-    return clamp(math.log(cd / PEAK_MIN) / math.log(PEAK_RANGE), 0.0, 1.0)
+    return clamp(math.log(max(cd, LEGACY_PEAK_MIN) / LEGACY_PEAK_MIN)
+                 / math.log(LEGACY_PEAK_RANGE), 0.0, 1.0)
 
 
 def rel_intensity(theta, profile, beam, field, hot, curve_eval=None):

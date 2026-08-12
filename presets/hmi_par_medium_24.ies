@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-HMI_PAR_MEDIUM_24
 [LUMINAIRE] HMI Par Medium 24
 [OTHER] Film & TV - Broad hard key
-[_MOJO] {"profile":"spot","beam":24.0,"field":34.0,"hot":0.45,"peakSlider":0.78636,"watts":4000.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"spot","beam":24.0,"field":34.0,"hot":0.45,"peakCd":34000.0,"peakSlider":0.78636,"watts":4000.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 5295 1 73 1 1 2 0 0 0
 1 1 4000

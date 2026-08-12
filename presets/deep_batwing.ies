@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-DEEP_BATWING
 [LUMINAIRE] Deep Batwing
 [OTHER] Studio & FX - Pronounced centre dip
-[_MOJO] {"profile":"batwing","beam":52.0,"field":96.0,"hot":1.4,"peakSlider":0.51563,"watts":250.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"batwing","beam":52.0,"field":96.0,"hot":1.4,"peakCd":3600.0,"peakSlider":0.51563,"watts":250.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 4188 1 73 1 1 2 0 0 0
 1 1 250

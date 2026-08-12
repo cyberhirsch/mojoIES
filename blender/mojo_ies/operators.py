@@ -120,7 +120,9 @@ class MOJOIES_OT_import(Operator, ImportHelper):
         props['field_angle'] = float(mojo.get('field', props.field_angle))
         props['hotspot'] = float(mojo.get('hot', props.hotspot))
         props['watts'] = float(mojo.get('watts', props.watts))
-        if 'peakSlider' in mojo:
+        if 'peakCd' in mojo:
+            props['peak_candela'] = max(float(mojo['peakCd']), 0.001)
+        elif 'peakSlider' in mojo:
             props['peak_candela'] = peak_slider_to_cd(float(mojo['peakSlider']))
         props.v_max = '90' if int(mojo.get('vmax', 180)) <= 90 else '180'
         step = str(mojo.get('step', 2.5))

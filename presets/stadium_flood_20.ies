@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-STADIUM_FLOOD_20
 [LUMINAIRE] Stadium Flood 20
 [OTHER] Exterior - Long-throw sports flood
-[_MOJO] {"profile":"spot","beam":20.0,"field":28.0,"hot":0.5,"peakSlider":1.0,"watts":1500.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"spot","beam":20.0,"field":28.0,"hot":0.5,"peakCd":210000.0,"peakSlider":1.0,"watts":1500.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 21724 1 73 1 1 2 0 0 0
 1 1 1500

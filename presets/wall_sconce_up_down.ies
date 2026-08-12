@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-WALL_SCONCE_UP_DOWN
 [LUMINAIRE] Wall Sconce Up Down
 [OTHER] Decorative - Two opposed lobes, dark at the horizontal
-[_MOJO] {"profile":"custom","beam":60.0,"field":180.0,"hot":0.0,"peakSlider":0.34849,"watts":25.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.95},{"a":25,"v":0.62},{"a":55,"v":0.14},{"a":90,"v":0.04},{"a":125,"v":0.14},{"a":155,"v":0.62},{"a":180,"v":0.95}]}
+[_MOJO] {"profile":"custom","beam":60.0,"field":180.0,"hot":0.0,"peakCd":900.0,"peakSlider":0.34849,"watts":25.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.95},{"a":25,"v":0.62},{"a":55,"v":0.14},{"a":90,"v":0.04},{"a":125,"v":0.14},{"a":155,"v":0.62},{"a":180,"v":0.95}]}
 TILT=NONE
 1 2496 1 73 1 1 2 0 0 0
 1 1 25

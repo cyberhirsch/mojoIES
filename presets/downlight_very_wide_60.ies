@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-DOWNLIGHT_VERY_WIDE_60
 [LUMINAIRE] Downlight Very Wide 60
 [OTHER] Architectural - Low ceilings, close spacing
-[_MOJO] {"profile":"flood","beam":60.0,"field":80.0,"hot":0.25,"peakSlider":0.40176,"watts":18.0,"vmax":90,"step":2.5}
+[_MOJO] {"profile":"flood","beam":60.0,"field":80.0,"hot":0.25,"peakCd":1400.0,"peakSlider":0.40176,"watts":18.0,"vmax":90,"step":2.5}
 TILT=NONE
 1 1361 1 37 1 1 2 0 0 0
 1 1 18

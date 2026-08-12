@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-DOWNLIGHT_NARROW_15
 [LUMINAIRE] Downlight Narrow 15
 [OTHER] Architectural - Accent downlight over a tall space
-[_MOJO] {"profile":"narrow","beam":15.0,"field":22.0,"hot":0.5,"peakSlider":0.63637,"watts":18.0,"vmax":90,"step":2.5}
+[_MOJO] {"profile":"narrow","beam":15.0,"field":22.0,"hot":0.5,"peakCd":9800.0,"peakSlider":0.63637,"watts":18.0,"vmax":90,"step":2.5}
 TILT=NONE
 1 609 1 37 1 1 2 0 0 0
 1 1 18

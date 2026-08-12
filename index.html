@@ -61,6 +61,72 @@ button{
 button:hover{border-color:#555;background:#111}
 button.primary{border-color:#555}
 button.primary:hover{background:#fff;color:#000;border-color:#fff}
+button.btn-sm{padding:5px 10px;font-size:10px;color:var(--dim-text)}
+button.btn-sm:hover{color:#fff}
+
+/* ---------- modals ---------- */
+.modal{
+  position:fixed;inset:0;z-index:200;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(0,0,0,0.85);backdrop-filter:blur(5px);
+}
+.modal.on{display:flex}
+.modal-content{
+  background:#111;border:1px solid #333;
+  box-shadow:0 20px 40px rgba(0,0,0,0.5);
+  width:400px;max-width:92vw;max-height:88vh;
+  display:flex;flex-direction:column;
+}
+.modal-content.wide{width:880px}
+.modal-header{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;border-bottom:1px solid var(--border-color);flex-shrink:0;
+}
+.modal-header h2{
+  font-family:var(--font-ui);font-weight:400;font-size:11px;
+  text-transform:uppercase;letter-spacing:0.1rem;
+}
+.modal-header .spacer{flex:1}
+.modal-body{padding:16px;overflow-y:auto;flex:1;min-height:0}
+.modal-footer{
+  display:flex;justify-content:flex-end;gap:8px;
+  padding:12px 16px;border-top:1px solid var(--border-color);flex-shrink:0;
+}
+.modal-body p{font-size:12px;color:#888;line-height:1.6;margin-bottom:12px}
+
+/* ---------- preset gallery ---------- */
+#gallerySearch{width:210px}
+.gal-group{
+  font-family:var(--font-ui);font-size:9px;color:var(--dim-text);
+  text-transform:uppercase;letter-spacing:0.1rem;
+  padding-bottom:6px;margin:18px 0 10px;border-bottom:1px solid var(--border-color);
+}
+.gal-group:first-child{margin-top:0}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gal-card{
+  position:relative;background:#0a0a0a;border:1px solid var(--border-color);
+  padding:8px;cursor:pointer;text-align:left;
+  transition:border-color 0.15s,background 0.15s;
+}
+.gal-card:hover{border-color:#666;background:#141414}
+.gal-card canvas{display:block;width:100%;height:74px;background:#000}
+.gal-card .gal-name{
+  font-family:var(--font-ui);font-size:11px;color:#fff;
+  margin-top:7px;line-height:1.3;
+}
+.gal-card .gal-meta{
+  font-family:var(--font-ui);font-size:9px;color:var(--dim-text);
+  text-transform:uppercase;letter-spacing:0.04rem;margin-top:3px;
+}
+.gal-card .gal-del{
+  position:absolute;top:4px;right:4px;
+  width:18px;height:18px;line-height:16px;text-align:center;
+  border:1px solid var(--border-color);background:#000;color:var(--dim-text);
+  font-size:11px;padding:0;opacity:0;transition:opacity 0.15s;
+}
+.gal-card:hover .gal-del{opacity:1}
+.gal-card .gal-del:hover{border-color:#fff;color:#fff}
+.gal-empty{font-size:12px;color:var(--dim-text);padding:8px 0}
 
 /* ---------- layout ---------- */
 main{display:flex;flex:1;min-height:0}
@@ -181,6 +247,8 @@ footer .spacer{flex:1}
   <div class="logo">MOJO<span>IES</span></div>
   <div class="tagline">Photometric Profile Generator</div>
   <div class="spacer"></div>
+  <button id="btnGallery" class="btn-sm">Presets</button>
+  <button id="btnSavePreset" class="btn-sm">Save Preset</button>
   <button id="btnOpen">Open</button>
   <button id="btnSave" class="primary">Save .IES</button>
   <input type="file" id="fileInput" accept=".ies,.IES,.txt" class="hidden">
@@ -315,6 +383,32 @@ footer .spacer{flex:1}
 
 <div id="dropOverlay"><div class="box">Drop .IES file</div></div>
 
+<div class="modal" id="galleryModal">
+  <div class="modal-content wide">
+    <div class="modal-header">
+      <h2>Preset Gallery</h2>
+      <div class="spacer"></div>
+      <input type="text" id="gallerySearch" placeholder="Search presets">
+      <button id="galleryClose">Close</button>
+    </div>
+    <div class="modal-body" id="galleryBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="saveModal">
+  <div class="modal-content">
+    <div class="modal-header"><h2>Save Preset</h2></div>
+    <div class="modal-body">
+      <p>Stores the current settings in this browser, under My Presets in the gallery.</p>
+      <input type="text" id="savePresetName" placeholder="Preset name">
+    </div>
+    <div class="modal-footer">
+      <button id="saveCancel">Cancel</button>
+      <button id="saveConfirm" class="primary">Save</button>
+    </div>
+  </div>
+</div>
+
 <script>
 'use strict';
 /* ============================================================
@@ -338,7 +432,19 @@ const state = {
   loaded:null,               // parsed IES file, or null
   photo:null                 // current photometry {vAngles,hAngles,candela[h][v]}
 };
-const peakCd = ()=>Math.round(50*Math.pow(4000,state.peakSlider));
+/* The peak slider is logarithmic over PEAK_MIN..PEAK_MIN*PEAK_RANGE candela.
+   It used to start at 50 cd, which made anything dimmer — a candle, a small
+   practical — impossible to express. Files still record an absolute peakCd,
+   and LEGACY_* is only used to read profiles written before that. */
+const PEAK_MIN = 1, PEAK_RANGE = 1000000;   // 1 cd (a candle) .. 1 Mcd (a beacon)
+const LEGACY_PEAK_MIN = 50, LEGACY_PEAK_RANGE = 4000;
+const cdFromSlider = s => {
+  const v = PEAK_MIN*Math.pow(PEAK_RANGE, clamp(s,0,1));
+  return v < 100 ? Math.round(v*100)/100 : Math.round(v);
+};
+const sliderFromCd = cd =>
+  clamp(Math.log(Math.max(cd, PEAK_MIN)/PEAK_MIN)/Math.log(PEAK_RANGE), 0, 1);
+const peakCd = ()=>cdFromSlider(state.peakSlider);
 
 /* ============================================================
    monotone cubic (PCHIP) interpolation for the custom curve
@@ -433,9 +539,13 @@ const curveEval = pts => state.curveMode==='bezier' ? bezierEval(pts) : pchip(pt
 /* ============================================================
    analytic profile models — relative intensity 0..1 vs theta
    ============================================================ */
-function relIntensity(theta){
-  const hb = state.beam/2, hf = Math.max(state.field, state.beam+1)/2;
-  switch(state.profile){
+/* `p` is any object carrying {profile, beam, field, hot, _customEval}; it
+   defaults to the live state, so the gallery can evaluate a preset without
+   disturbing what the user is editing */
+function relIntensity(theta, p){
+  p = p || state;
+  const hb = p.beam/2, hf = Math.max(p.field, p.beam+1)/2;
+  switch(p.profile){
     case 'lambert':
       return theta<90 ? Math.cos(theta*D2R) : 0;
     case 'batwing': {
@@ -606,8 +716,12 @@ function buildIES(){
     if(!head.length || !/^IESNA/i.test(head[0])) head.unshift('IESNA:LM-63-2002');
   }else{
     const name = $('selProfile').selectedOptions[0].textContent.trim();
+    /* peakCd is authoritative; peakSlider stays for readers older than it */
     const params = {profile:state.profile, beam:state.beam, field:state.field, hot:state.hot,
-                    peakSlider:state.peakSlider, watts:state.watts, vmax:state.vmax, step:state.step};
+                    peakCd:peakCd(),
+                    peakSlider:clamp(Math.log(Math.max(peakCd(),LEGACY_PEAK_MIN)/LEGACY_PEAK_MIN)
+                                     /Math.log(LEGACY_PEAK_RANGE), 0, 1),
+                    watts:state.watts, vmax:state.vmax, step:state.step};
     if(state.profile==='custom'){
       const rp=n=>Math.round(n*1000)/1000;
       params.curveMode = state.curveMode;
@@ -947,6 +1061,7 @@ $('curveModeSeg').addEventListener('click',e=>{
    ============================================================ */
 function fmtCd(n){
   if(n>=10000) return (n/1000).toFixed(1)+'k';
+  if(n<10) return String(Math.round(n*100)/100);   // dim sources need the decimals
   return String(Math.round(n));
 }
 function updateStats(){
@@ -993,7 +1108,10 @@ function openText(text, name){
     try{
       const p=JSON.parse(mojoKw.replace(/^\[_MOJO\]\s*/i,''));
       Object.assign(state,{profile:p.profile,beam:p.beam,field:p.field,hot:p.hot,
-        peakSlider:p.peakSlider,watts:p.watts,vmax:p.vmax,step:p.step,loaded:null});
+        watts:p.watts,vmax:p.vmax,step:p.step,loaded:null});
+      state.peakSlider = ('peakCd' in p)
+        ? sliderFromCd(p.peakCd)
+        : sliderFromCd(LEGACY_PEAK_MIN*Math.pow(LEGACY_PEAK_RANGE, clamp(p.peakSlider,0,1)));
       state.curveMode = p.curveMode==='bezier' ? 'bezier' : 'smooth';
       if(p.points) state.points = p.points.map(q=>{
         const o={a:q.a, v:q.v};
@@ -1059,6 +1177,274 @@ window.addEventListener('drop',e=>{
   e.preventDefault(); dragDepth=0; $('dropOverlay').classList.remove('on');
   const f=e.dataTransfer.files[0]; if(!f) return;
   f.text().then(t=>openText(t,f.name));
+});
+
+/* ============================================================
+   preset gallery
+   ============================================================ */
+/* PRESET-CATALOG-START */
+const PRESET_CATALOG = [
+  {"name":"Pinspot 5","family":"Theatrical","note":"Tight specular accent, hard edge","file":"pinspot_5","profile":"narrow","beam":5.0,"field":8.0,"hot":0.7,"peak":62000.0,"watts":30.0,"vmax":180,"step":2.5},
+  {"name":"Ellipsoidal 10","family":"Theatrical","note":"Long-throw profile spot","file":"ellipsoidal_10","profile":"narrow","beam":10.0,"field":14.0,"hot":0.55,"peak":41000.0,"watts":575.0,"vmax":180,"step":2.5},
+  {"name":"Ellipsoidal 19","family":"Theatrical","note":"Standard front-of-house lens","file":"ellipsoidal_19","profile":"spot","beam":19.0,"field":25.0,"hot":0.5,"peak":23000.0,"watts":575.0,"vmax":180,"step":2.5},
+  {"name":"Ellipsoidal 26","family":"Theatrical","note":"General cover from mid distance","file":"ellipsoidal_26","profile":"spot","beam":26.0,"field":33.0,"hot":0.5,"peak":14500.0,"watts":575.0,"vmax":180,"step":2.5},
+  {"name":"Ellipsoidal 36","family":"Theatrical","note":"Close cover and area wash","file":"ellipsoidal_36","profile":"spot","beam":36.0,"field":45.0,"hot":0.45,"peak":8600.0,"watts":575.0,"vmax":180,"step":2.5},
+  {"name":"Ellipsoidal 50","family":"Theatrical","note":"Short-throw area lens","file":"ellipsoidal_50","profile":"flood","beam":50.0,"field":62.0,"hot":0.4,"peak":4400.0,"watts":575.0,"vmax":180,"step":2.5},
+  {"name":"Followspot Hard 8","family":"Theatrical","note":"Sharp iris, minimal spill","file":"followspot_hard_8","profile":"narrow","beam":8.0,"field":11.0,"hot":0.75,"peak":56000.0,"watts":1200.0,"vmax":180,"step":2.5},
+  {"name":"Followspot Soft 14","family":"Theatrical","note":"Diffused iris, gentle halo","file":"followspot_soft_14","profile":"spot","beam":14.0,"field":26.0,"hot":0.35,"peak":31000.0,"watts":1200.0,"vmax":180,"step":2.5},
+  {"name":"Fresnel Spot 12","family":"Theatrical","note":"Spotted Fresnel, soft shoulder","file":"fresnel_spot_12","profile":"spot","beam":12.0,"field":34.0,"hot":0.3,"peak":19000.0,"watts":650.0,"vmax":180,"step":2.5},
+  {"name":"Fresnel Flood 55","family":"Theatrical","note":"Flooded Fresnel, very soft edge","file":"fresnel_flood_55","profile":"flood","beam":55.0,"field":95.0,"hot":0.25,"peak":2500.0,"watts":650.0,"vmax":180,"step":2.5},
+  {"name":"HMI Par Very Narrow 6","family":"Film & TV","note":"Daylight beam for long throws","file":"hmi_par_very_narrow_6","profile":"narrow","beam":6.0,"field":9.0,"hot":0.65,"peak":175000.0,"watts":4000.0,"vmax":180,"step":2.5},
+  {"name":"HMI Par Narrow 12","family":"Film & TV","note":"Hard key at distance","file":"hmi_par_narrow_12","profile":"narrow","beam":12.0,"field":18.0,"hot":0.55,"peak":88000.0,"watts":4000.0,"vmax":180,"step":2.5},
+  {"name":"HMI Par Medium 24","family":"Film & TV","note":"Broad hard key","file":"hmi_par_medium_24","profile":"spot","beam":24.0,"field":34.0,"hot":0.45,"peak":34000.0,"watts":4000.0,"vmax":180,"step":2.5},
+  {"name":"Tungsten Fresnel 2K Spot","family":"Film & TV","note":"2K spotted, classic key","file":"tungsten_fresnel_2k_spot","profile":"spot","beam":14.0,"field":32.0,"hot":0.35,"peak":52000.0,"watts":2000.0,"vmax":180,"step":2.5},
+  {"name":"Tungsten Fresnel 2K Flood","family":"Film & TV","note":"2K flooded, soft-edged wash","file":"tungsten_fresnel_2k_flood","profile":"flood","beam":48.0,"field":78.0,"hot":0.25,"peak":11000.0,"watts":2000.0,"vmax":180,"step":2.5},
+  {"name":"Softbox Small","family":"Film & TV","note":"Near-even field, quick falloff at the edge","file":"softbox_small","profile":"uniform","beam":78.0,"field":96.0,"hot":0.15,"peak":2600.0,"watts":300.0,"vmax":180,"step":2.5},
+  {"name":"Softbox Large","family":"Film & TV","note":"Wide even field, wrap-around quality","file":"softbox_large","profile":"uniform","beam":104.0,"field":126.0,"hot":0.1,"peak":1500.0,"watts":650.0,"vmax":180,"step":2.5},
+  {"name":"China Ball","family":"Film & TV","note":"Paper globe: broad, slight downward bias","file":"china_ball","profile":"custom","beam":120.0,"field":180.0,"hot":0.0,"peak":900.0,"watts":200.0,"vmax":180,"step":2.5,"points":[{"a":0,"v":1.0},{"a":45,"v":0.95},{"a":90,"v":0.72},{"a":130,"v":0.42},{"a":180,"v":0.3}]},
+  {"name":"Space Light","family":"Film & TV","note":"Overhead ambient, skirted sides","file":"space_light","profile":"custom","beam":140.0,"field":180.0,"hot":0.0,"peak":2000.0,"watts":6000.0,"vmax":180,"step":2.5,"points":[{"a":0,"v":1.0},{"a":40,"v":0.92},{"a":75,"v":0.6},{"a":100,"v":0.18},{"a":130,"v":0.03},{"a":180,"v":0.0}]},
+  {"name":"Beauty Dish","family":"Film & TV","note":"Slight centre dip with a bright ring","file":"beauty_dish","profile":"batwing","beam":46.0,"field":82.0,"hot":0.9,"peak":5200.0,"watts":600.0,"vmax":180,"step":2.5},
+  {"name":"Ring Light","family":"Studio & FX","note":"Annular source, hollow centre","file":"ring_light","profile":"donut","beam":34.0,"field":60.0,"hot":0.0,"peak":3400.0,"watts":200.0,"vmax":180,"step":2.5},
+  {"name":"Halo Ring Wide","family":"Studio & FX","note":"Wide open ring, strong edge lift","file":"halo_ring_wide","profile":"donut","beam":78.0,"field":126.0,"hot":0.0,"peak":1900.0,"watts":300.0,"vmax":180,"step":2.5},
+  {"name":"Gobo Halo","family":"Studio & FX","note":"Tight ring for projected haloes","file":"gobo_halo","profile":"donut","beam":52.0,"field":74.0,"hot":0.0,"peak":6800.0,"watts":400.0,"vmax":180,"step":2.5},
+  {"name":"Cone Snoot 12","family":"Studio & FX","note":"Snooted pool, almost no spill","file":"cone_snoot_12","profile":"narrow","beam":12.0,"field":15.0,"hot":0.9,"peak":26000.0,"watts":150.0,"vmax":180,"step":2.5},
+  {"name":"Snoot Tight 7","family":"Studio & FX","note":"Very tight pool, steep shoulder","file":"snoot_tight_7","profile":"narrow","beam":7.0,"field":9.0,"hot":1.2,"peak":44000.0,"watts":150.0,"vmax":180,"step":2.5},
+  {"name":"Hard Pool 25","family":"Studio & FX","note":"Flat disc of light with a crisp rim","file":"hard_pool_25","profile":"uniform","beam":25.0,"field":28.0,"hot":0.0,"peak":12000.0,"watts":300.0,"vmax":180,"step":2.5},
+  {"name":"Aperture Pool 40","family":"Studio & FX","note":"Flat mid pool","file":"aperture_pool_40","profile":"uniform","beam":40.0,"field":45.0,"hot":0.0,"peak":6200.0,"watts":300.0,"vmax":180,"step":2.5},
+  {"name":"Soft Pool 60","family":"Studio & FX","note":"Flat wide pool, softened rim","file":"soft_pool_60","profile":"uniform","beam":60.0,"field":72.0,"hot":0.05,"peak":3100.0,"watts":300.0,"vmax":180,"step":2.5},
+  {"name":"Twin Lobe Batwing","family":"Studio & FX","note":"Two lobes either side of nadir","file":"twin_lobe_batwing","profile":"batwing","beam":74.0,"field":122.0,"hot":0.5,"peak":2400.0,"watts":250.0,"vmax":180,"step":2.5},
+  {"name":"Deep Batwing","family":"Studio & FX","note":"Pronounced centre dip","file":"deep_batwing","profile":"batwing","beam":52.0,"field":96.0,"hot":1.4,"peak":3600.0,"watts":250.0,"vmax":180,"step":2.5},
+  {"name":"Downlight Narrow 15","family":"Architectural","note":"Accent downlight over a tall space","file":"downlight_narrow_15","profile":"narrow","beam":15.0,"field":22.0,"hot":0.5,"peak":9800.0,"watts":18.0,"vmax":90,"step":2.5},
+  {"name":"Downlight Medium 24","family":"Architectural","note":"General ceiling downlight","file":"downlight_medium_24","profile":"spot","beam":24.0,"field":34.0,"hot":0.45,"peak":5600.0,"watts":18.0,"vmax":90,"step":2.5},
+  {"name":"Downlight Wide 40","family":"Architectural","note":"Wide spacing downlight","file":"downlight_wide_40","profile":"flood","beam":40.0,"field":54.0,"hot":0.35,"peak":2700.0,"watts":18.0,"vmax":90,"step":2.5},
+  {"name":"Downlight Very Wide 60","family":"Architectural","note":"Low ceilings, close spacing","file":"downlight_very_wide_60","profile":"flood","beam":60.0,"field":80.0,"hot":0.25,"peak":1400.0,"watts":18.0,"vmax":90,"step":2.5},
+  {"name":"Downlight Diffuse 90","family":"Architectural","note":"Frosted lens, broad soft field","file":"downlight_diffuse_90","profile":"wide","beam":90.0,"field":116.0,"hot":0.15,"peak":780.0,"watts":18.0,"vmax":90,"step":2.5},
+  {"name":"Troffer Lambertian","family":"Architectural","note":"Ideal cosine emitter, flat ceiling fitting","file":"troffer_lambertian","profile":"lambert","beam":120.0,"field":180.0,"hot":0.0,"peak":1100.0,"watts":36.0,"vmax":90,"step":2.5},
+  {"name":"Panel Diffuse","family":"Architectural","note":"Edge-lit panel, near-Lambertian","file":"panel_diffuse","profile":"wide","beam":112.0,"field":156.0,"hot":0.1,"peak":900.0,"watts":40.0,"vmax":90,"step":2.5},
+  {"name":"Recessed Softlight","family":"Architectural","note":"Deep-set diffuser, low glare","file":"recessed_softlight","profile":"flood","beam":68.0,"field":104.0,"hot":0.3,"peak":1700.0,"watts":24.0,"vmax":90,"step":2.5},
+  {"name":"Batwing Wallwash","family":"Architectural","note":"Throws sideways to lift a wall evenly","file":"batwing_wallwash","profile":"batwing","beam":86.0,"field":140.0,"hot":0.4,"peak":1300.0,"watts":32.0,"vmax":90,"step":2.5},
+  {"name":"Cove Grazer","family":"Architectural","note":"Shallow grazing throw from a cove","file":"cove_grazer","profile":"custom","beam":150.0,"field":180.0,"hot":0.0,"peak":900.0,"watts":24.0,"vmax":180,"step":2.5,"points":[{"a":0,"v":0.12},{"a":35,"v":0.4},{"a":62,"v":0.85},{"a":80,"v":1.0},{"a":95,"v":0.75},{"a":120,"v":0.3},{"a":150,"v":0.06},{"a":180,"v":0.0}]},
+  {"name":"Bare Bulb Omni","family":"Decorative","note":"Uniform in every direction","file":"bare_bulb_omni","profile":"custom","beam":180.0,"field":180.0,"hot":0.0,"peak":640.0,"watts":60.0,"vmax":180,"step":2.5,"points":[{"a":0,"v":1.0},{"a":90,"v":1.0},{"a":180,"v":1.0}]},
+  {"name":"Globe Diffuser","family":"Decorative","note":"Opal globe, very slightly bottom-heavy","file":"globe_diffuser","profile":"custom","beam":180.0,"field":180.0,"hot":0.0,"peak":520.0,"watts":40.0,"vmax":180,"step":2.5,"points":[{"a":0,"v":0.95},{"a":60,"v":1.0},{"a":110,"v":0.98},{"a":180,"v":0.88}]},
+  {"name":"Pendant Diffuse","family":"Decorative","note":"Downward bias with a little uplight","file":"pendant_diffuse","profile":"custom","beam":120.0,"field":180.0,"hot":0.0,"peak":1150.0,"watts":60.0,"vmax":180,"step":2.5,"points":[{"a":0,"v":1.0},{"a":40,"v":0.92},{"a":72,"v":0.6},{"a":95,"v":0.34},{"a":140,"v":0.3},{"a":180,"v":0.32}]},
+  {"name":"Table Lamp Shade","family":"Decorative","note":"Shade blocks the waist, light escapes top and bottom","file":"table_lamp_shade","profile":"custom","beam":90.0,"field":180.0,"hot":0.0,"peak":780.0,"watts":40.0,"vmax":180,"step":2.5,"points":[{"a":0,"v":0.85},{"a":30,"v":1.0},{"a":58,"v":0.62},{"a":82,"v":0.1},{"a":98,"v":0.1},{"a":125,"v":0.55},{"a":155,"v":0.78},{"a":180,"v":0.82}]},
+  {"name":"Wall Sconce Up Down","family":"Decorative","note":"Two opposed lobes, dark at the horizontal","file":"wall_sconce_up_down","profile":"custom","beam":60.0,"field":180.0,"hot":0.0,"peak":900.0,"watts":25.0,"vmax":180,"step":2.5,"points":[{"a":0,"v":0.95},{"a":25,"v":0.62},{"a":55,"v":0.14},{"a":90,"v":0.04},{"a":125,"v":0.14},{"a":155,"v":0.62},{"a":180,"v":0.95}]},
+  {"name":"Torchiere Uplight","family":"Decorative","note":"Throws almost everything at the ceiling","file":"torchiere_uplight","profile":"custom","beam":120.0,"field":180.0,"hot":0.0,"peak":1500.0,"watts":100.0,"vmax":180,"step":2.5,"points":[{"a":0,"v":0.04},{"a":45,"v":0.08},{"a":85,"v":0.28},{"a":120,"v":0.7},{"a":150,"v":0.96},{"a":180,"v":1.0}]},
+  {"name":"Reading Lamp Shaded","family":"Decorative","note":"Contained downward pool for close work","file":"reading_lamp_shaded","profile":"custom","beam":60.0,"field":110.0,"hot":0.0,"peak":1400.0,"watts":25.0,"vmax":180,"step":2.5,"points":[{"a":0,"v":1.0},{"a":32,"v":0.9},{"a":60,"v":0.34},{"a":85,"v":0.06},{"a":110,"v":0.01},{"a":180,"v":0.0}]},
+  {"name":"Lantern Soft","family":"Decorative","note":"Slight waist bias, gentle everywhere","file":"lantern_soft","profile":"custom","beam":140.0,"field":180.0,"hot":0.0,"peak":420.0,"watts":40.0,"vmax":180,"step":2.5,"points":[{"a":0,"v":0.82},{"a":40,"v":1.0},{"a":85,"v":0.66},{"a":130,"v":0.4},{"a":180,"v":0.32}]},
+  {"name":"Candle Flame","family":"Decorative","note":"Sideways-dominant, dark directly beneath, ~1 cd as the unit implies","file":"candle_flame","profile":"custom","beam":160.0,"field":180.0,"hot":0.0,"peak":1.2,"watts":2.0,"vmax":180,"step":2.5,"points":[{"a":0,"v":0.12},{"a":40,"v":0.48},{"a":78,"v":1.0},{"a":110,"v":0.94},{"a":145,"v":0.75},{"a":180,"v":0.6}]},
+  {"name":"Neon Tube Glow","family":"Decorative","note":"Soft omnidirectional glow, front-weighted","file":"neon_tube_glow","profile":"custom","beam":150.0,"field":180.0,"hot":0.0,"peak":260.0,"watts":30.0,"vmax":180,"step":2.5,"points":[{"a":0,"v":1.0},{"a":55,"v":0.86},{"a":90,"v":0.62},{"a":125,"v":0.4},{"a":180,"v":0.26}]},
+  {"name":"Stadium Flood 20","family":"Exterior","note":"Long-throw sports flood","file":"stadium_flood_20","profile":"spot","beam":20.0,"field":28.0,"hot":0.5,"peak":210000.0,"watts":1500.0,"vmax":180,"step":2.5},
+  {"name":"Stadium Flood 45","family":"Exterior","note":"Mid-throw sports flood","file":"stadium_flood_45","profile":"flood","beam":45.0,"field":62.0,"hot":0.35,"peak":74000.0,"watts":1500.0,"vmax":180,"step":2.5},
+  {"name":"Area Flood 70","family":"Exterior","note":"Car park and yard lighting","file":"area_flood_70","profile":"flood","beam":70.0,"field":96.0,"hot":0.25,"peak":21000.0,"watts":400.0,"vmax":180,"step":2.5},
+  {"name":"Security Flood 90","family":"Exterior","note":"Wide short-throw security fitting","file":"security_flood_90","profile":"wide","beam":90.0,"field":124.0,"hot":0.2,"peak":8600.0,"watts":150.0,"vmax":90,"step":2.5},
+  {"name":"Street Lantern Symmetric","family":"Exterior","note":"Symmetric approximation of a road lantern","file":"street_lantern_symmetric","profile":"batwing","beam":96.0,"field":148.0,"hot":0.45,"peak":6400.0,"watts":100.0,"vmax":90,"step":2.5},
+  {"name":"Bollard Ring","family":"Exterior","note":"Low ring throw for paths","file":"bollard_ring","profile":"donut","beam":96.0,"field":140.0,"hot":0.0,"peak":340.0,"watts":12.0,"vmax":180,"step":2.5},
+  {"name":"Path Light Donut","family":"Exterior","note":"Wide skirt, dark directly below","file":"path_light_donut","profile":"donut","beam":118.0,"field":156.0,"hot":0.0,"peak":260.0,"watts":9.0,"vmax":180,"step":2.5},
+  {"name":"Uplight Graze 10","family":"Exterior","note":"Tight facade graze","file":"uplight_graze_10","profile":"narrow","beam":10.0,"field":15.0,"hot":0.6,"peak":15000.0,"watts":20.0,"vmax":180,"step":2.5},
+  {"name":"Uplight Wash 30","family":"Exterior","note":"Facade wash from close in","file":"uplight_wash_30","profile":"spot","beam":30.0,"field":42.0,"hot":0.4,"peak":5400.0,"watts":20.0,"vmax":180,"step":2.5},
+  {"name":"Marine Beacon","family":"Exterior","note":"Extremely tight long-range beam","file":"marine_beacon","profile":"narrow","beam":4.0,"field":7.0,"hot":1.0,"peak":320000.0,"watts":250.0,"vmax":180,"step":2.5}
+];
+/* PRESET-CATALOG-END */
+
+const USER_KEY = 'mojoIES.presets';
+
+function userPresets(){
+  try{ return JSON.parse(localStorage.getItem(USER_KEY)) || []; }
+  catch(e){ return []; }
+}
+function writeUserPresets(list){
+  try{ localStorage.setItem(USER_KEY, JSON.stringify(list)); return true; }
+  catch(e){ alert('Could not save: this browser is blocking local storage.'); return false; }
+}
+
+/* a state-like object the profile model can be evaluated against */
+function presetParams(e){
+  const p = {profile:e.profile, beam:e.beam, field:e.field, hot:e.hot};
+  if(e.points && e.points.length) p._customEval = pchip(e.points);
+  return p;
+}
+
+function currentAsPreset(name){
+  const e = {name, family:'My Presets', note:'', profile:state.profile,
+             beam:state.beam, field:state.field, hot:state.hot,
+             peak:peakCd(), watts:state.watts, vmax:state.vmax, step:state.step};
+  if(state.profile==='custom'){
+    /* angles to 1e-3 of a degree, values to 1e-5: coarser rounding on the
+       values shifts the integrated flux by a lumen or so */
+    const ra=n=>Math.round(n*1000)/1000, rv=n=>Math.round(n*100000)/100000;
+    e.points = state.points.map(p=>({a:ra(p.a), v:rv(p.v)}));
+    e.curveMode = state.curveMode;
+    if(state.curveMode==='bezier'){
+      e.points.forEach((q,i)=>{
+        const src=state.points[i];
+        if(src.hi&&src.ho){
+          q.hi=[ra(src.hi.a), rv(src.hi.v)];
+          q.ho=[ra(src.ho.a), rv(src.ho.v)];
+        }
+      });
+    }
+  }
+  return e;
+}
+
+function applyPreset(e){
+  if(state.loaded) closeFile(false);
+  state.profile = e.profile;
+  state.beam = e.beam; state.field = e.field; state.hot = e.hot;
+  state.watts = e.watts;
+  state.peakSlider = sliderFromCd(e.peak);
+  state.vmax = e.vmax; state.step = e.step;
+  state.curveMode = e.curveMode==='bezier' ? 'bezier' : 'smooth';
+  if(e.points && e.points.length){
+    state.points = e.points.map(q=>{
+      const o={a:q.a, v:q.v};
+      if(q.hi&&q.ho){ o.hi={a:q.hi[0],v:q.hi[1]}; o.ho={a:q.ho[0],v:q.ho[1]}; }
+      return o;
+    });
+  }
+  $('selProfile').value = e.profile;
+  $('selRange').value = String(e.vmax);
+  $('selStep').value = String(e.step);
+  syncUI(); recompute();
+}
+
+/* small polar thumbnail, same geometry as the main diagram */
+function drawThumb(cv, e){
+  const dpr=window.devicePixelRatio||1;
+  const r=cv.getBoundingClientRect();
+  const w=Math.max(40,r.width), h=Math.max(40,r.height);
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const p=presetParams(e);
+  const vmax=e.vmax||180;
+  const R=Math.min(w,h)/2-4, cx=w/2, cy=h/2;
+  let max=0;
+  const vals=[];
+  for(let t=0;t<=180;t+=2){
+    const v = t>vmax ? 0 : Math.max(0, relIntensity(t,p));
+    vals.push(v); if(v>max) max=v;
+  }
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2);
+  ctx.strokeStyle='#1a1a1a'; ctx.lineWidth=1; ctx.stroke();
+  if(max<=0) return;
+  ctx.beginPath();
+  for(let i=vals.length-1;i>=0;i--){
+    const t=i*2, rr=vals[i]/max*R;
+    const x=cx-Math.sin(t*D2R)*rr, y=cy+Math.cos(t*D2R)*rr;
+    i===vals.length-1?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  for(let i=0;i<vals.length;i++){
+    const t=i*2, rr=vals[i]/max*R;
+    ctx.lineTo(cx+Math.sin(t*D2R)*rr, cy+Math.cos(t*D2R)*rr);
+  }
+  ctx.closePath();
+  ctx.fillStyle='rgba(255,255,255,0.10)'; ctx.fill();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=1.2; ctx.stroke();
+}
+
+function renderGallery(){
+  const body=$('galleryBody');
+  const q=$('gallerySearch').value.trim().toLowerCase();
+  const mine=userPresets().map(e=>Object.assign({}, e, {family:'My Presets', _user:true}));
+  const all=mine.concat(PRESET_CATALOG);
+  const hit=e=>!q || (e.name+' '+e.family+' '+e.profile+' '+(e.note||'')).toLowerCase().includes(q);
+  const shown=all.filter(hit);
+
+  body.innerHTML='';
+  if(!shown.length){
+    body.innerHTML='<div class="gal-empty">No presets match “'+escapeHtml(q)+'”.</div>';
+    return;
+  }
+  const families=[];
+  shown.forEach(e=>{ if(!families.includes(e.family)) families.push(e.family); });
+
+  const pending=[];
+  families.forEach(fam=>{
+    const head=document.createElement('div');
+    head.className='gal-group';
+    head.textContent=fam;
+    body.appendChild(head);
+
+    const grid=document.createElement('div');
+    grid.className='gal-grid';
+    shown.filter(e=>e.family===fam).forEach(e=>{
+      const card=document.createElement('div');
+      card.className='gal-card';
+      card.title=e.note||e.name;
+      const cv=document.createElement('canvas');
+      card.appendChild(cv);
+      const nm=document.createElement('div');
+      nm.className='gal-name'; nm.textContent=e.name;
+      card.appendChild(nm);
+      const meta=document.createElement('div');
+      meta.className='gal-meta';
+      meta.textContent = e.profile==='custom'
+        ? 'Custom · '+fmtCd(e.peak)+' cd'
+        : Math.round(e.beam)+'° · '+fmtCd(e.peak)+' cd';
+      card.appendChild(meta);
+      card.addEventListener('click',()=>{ applyPreset(e); closeModal('galleryModal'); });
+      if(e._user){
+        const del=document.createElement('button');
+        del.className='gal-del'; del.textContent='×';
+        del.title='Delete this preset';
+        del.addEventListener('click',ev=>{
+          ev.stopPropagation();
+          const list=userPresets().filter(u=>u.name!==e.name);
+          if(writeUserPresets(list)) renderGallery();
+        });
+        card.appendChild(del);
+      }
+      grid.appendChild(card);
+      pending.push([cv,e]);
+    });
+    body.appendChild(grid);
+  });
+  /* the canvases need layout before they can be sized from their box; force
+     one reflow and draw synchronously rather than waiting on a frame, which
+     never arrives in a backgrounded tab */
+  void body.offsetHeight;
+  pending.forEach(([cv,e])=>drawThumb(cv,e));
+}
+
+function openModal(id){ $(id).classList.add('on'); }
+function closeModal(id){ $(id).classList.remove('on'); }
+
+$('btnGallery').addEventListener('click',()=>{ openModal('galleryModal'); renderGallery(); $('gallerySearch').focus(); });
+$('galleryClose').addEventListener('click',()=>closeModal('galleryModal'));
+$('gallerySearch').addEventListener('input',renderGallery);
+
+$('btnSavePreset').addEventListener('click',()=>{
+  if(state.loaded){
+    alert('Close the loaded file first — presets are saved from generator settings.\n\nUse EDIT CURVE to bring the file into the generator.');
+    return;
+  }
+  $('savePresetName').value = $('selProfile').selectedOptions[0].textContent.trim();
+  openModal('saveModal');
+  $('savePresetName').select();
+});
+$('saveCancel').addEventListener('click',()=>closeModal('saveModal'));
+$('saveConfirm').addEventListener('click',()=>{
+  const name=$('savePresetName').value.trim();
+  if(!name){ $('savePresetName').focus(); return; }
+  const list=userPresets().filter(e=>e.name!==name);
+  list.unshift(currentAsPreset(name));
+  if(writeUserPresets(list)){
+    closeModal('saveModal');
+    openModal('galleryModal'); renderGallery();
+  }
+});
+$('savePresetName').addEventListener('keydown',e=>{ if(e.key==='Enter') $('saveConfirm').click(); });
+
+window.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  closeModal('galleryModal'); closeModal('saveModal');
+});
+[['galleryModal','galleryClose'],['saveModal','saveCancel']].forEach(([m])=>{
+  $(m).addEventListener('mousedown',e=>{ if(e.target===$(m)) closeModal(m); });
 });
 
 /* ============================================================

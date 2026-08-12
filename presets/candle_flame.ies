@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-CANDLE_FLAME
 [LUMINAIRE] Candle Flame
 [OTHER] Decorative - Sideways-dominant, dark directly beneath, ~1 cd as the unit implies
-[_MOJO] {"profile":"custom","beam":160.0,"field":180.0,"hot":0.0,"peakSlider":0.0,"watts":2.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.12},{"a":40,"v":0.48},{"a":78,"v":1.0},{"a":110,"v":0.94},{"a":145,"v":0.75},{"a":180,"v":0.6}]}
+[_MOJO] {"profile":"custom","beam":160.0,"field":180.0,"hot":0.0,"peakCd":1.2,"peakSlider":0.0,"watts":2.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.12},{"a":40,"v":0.48},{"a":78,"v":1.0},{"a":110,"v":0.94},{"a":145,"v":0.75},{"a":180,"v":0.6}]}
 TILT=NONE
 1 12 1 73 1 1 2 0 0 0
 1 1 2

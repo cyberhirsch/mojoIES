@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-TABLE_LAMP_SHADE
 [LUMINAIRE] Table Lamp Shade
 [OTHER] Decorative - Shade blocks the waist, light escapes top and bottom
-[_MOJO] {"profile":"custom","beam":90.0,"field":180.0,"hot":0.0,"peakSlider":0.33123,"watts":40.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.85},{"a":30,"v":1.0},{"a":58,"v":0.62},{"a":82,"v":0.1},{"a":98,"v":0.1},{"a":125,"v":0.55},{"a":155,"v":0.78},{"a":180,"v":0.82}]}
+[_MOJO] {"profile":"custom","beam":90.0,"field":180.0,"hot":0.0,"peakCd":780.0,"peakSlider":0.33123,"watts":40.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.85},{"a":30,"v":1.0},{"a":58,"v":0.62},{"a":82,"v":0.1},{"a":98,"v":0.1},{"a":125,"v":0.55},{"a":155,"v":0.78},{"a":180,"v":0.82}]}
 TILT=NONE
 1 4838 1 73 1 1 2 0 0 0
 1 1 40

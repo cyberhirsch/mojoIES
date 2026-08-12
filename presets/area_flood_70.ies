@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-AREA_FLOOD_70
 [LUMINAIRE] Area Flood 70
 [OTHER] Exterior - Car park and yard lighting
-[_MOJO] {"profile":"flood","beam":70.0,"field":96.0,"hot":0.25,"peakSlider":0.72826,"watts":400.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"flood","beam":70.0,"field":96.0,"hot":0.25,"peakCd":21000.0,"peakSlider":0.72826,"watts":400.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 28494 1 73 1 1 2 0 0 0
 1 1 400

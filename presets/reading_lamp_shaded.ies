@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-READING_LAMP_SHADED
 [LUMINAIRE] Reading Lamp Shaded
 [OTHER] Decorative - Contained downward pool for close work
-[_MOJO] {"profile":"custom","beam":60.0,"field":110.0,"hot":0.0,"peakSlider":0.40176,"watts":25.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":1.0},{"a":32,"v":0.9},{"a":60,"v":0.34},{"a":85,"v":0.06},{"a":110,"v":0.01},{"a":180,"v":0.0}]}
+[_MOJO] {"profile":"custom","beam":60.0,"field":110.0,"hot":0.0,"peakCd":1400.0,"peakSlider":0.40176,"watts":25.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":1.0},{"a":32,"v":0.9},{"a":60,"v":0.34},{"a":85,"v":0.06},{"a":110,"v":0.01},{"a":180,"v":0.0}]}
 TILT=NONE
 1 3916 1 73 1 1 2 0 0 0
 1 1 25

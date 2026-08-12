@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-GLOBE_DIFFUSER
 [LUMINAIRE] Globe Diffuser
 [OTHER] Decorative - Opal globe, very slightly bottom-heavy
-[_MOJO] {"profile":"custom","beam":180.0,"field":180.0,"hot":0.0,"peakSlider":0.28235,"watts":40.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.95},{"a":60,"v":1.0},{"a":110,"v":0.98},{"a":180,"v":0.88}]}
+[_MOJO] {"profile":"custom","beam":180.0,"field":180.0,"hot":0.0,"peakCd":520.0,"peakSlider":0.28235,"watts":40.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.95},{"a":60,"v":1.0},{"a":110,"v":0.98},{"a":180,"v":0.88}]}
 TILT=NONE
 1 6388 1 73 1 1 2 0 0 0
 1 1 40

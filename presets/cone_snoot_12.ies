@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-CONE_SNOOT_12
 [LUMINAIRE] Cone Snoot 12
 [OTHER] Studio & FX - Snooted pool, almost no spill
-[_MOJO] {"profile":"narrow","beam":12.0,"field":15.0,"hot":0.9,"peakSlider":0.75401,"watts":150.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"narrow","beam":12.0,"field":15.0,"hot":0.9,"peakCd":26000.0,"peakSlider":0.75401,"watts":150.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 645 1 73 1 1 2 0 0 0
 1 1 150

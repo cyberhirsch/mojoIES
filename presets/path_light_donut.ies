@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-PATH_LIGHT_DONUT
 [LUMINAIRE] Path Light Donut
 [OTHER] Exterior - Wide skirt, dark directly below
-[_MOJO] {"profile":"donut","beam":118.0,"field":156.0,"hot":0.0,"peakSlider":0.19878,"watts":9.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"donut","beam":118.0,"field":156.0,"hot":0.0,"peakCd":260.0,"peakSlider":0.19878,"watts":9.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 574 1 73 1 1 2 0 0 0
 1 1 9

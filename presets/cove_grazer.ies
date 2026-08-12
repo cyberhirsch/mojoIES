@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-COVE_GRAZER
 [LUMINAIRE] Cove Grazer
 [OTHER] Architectural - Shallow grazing throw from a cove
-[_MOJO] {"profile":"custom","beam":150.0,"field":180.0,"hot":0.0,"peakSlider":0.34849,"watts":24.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.12},{"a":35,"v":0.4},{"a":62,"v":0.85},{"a":80,"v":1.0},{"a":95,"v":0.75},{"a":120,"v":0.3},{"a":150,"v":0.06},{"a":180,"v":0.0}]}
+[_MOJO] {"profile":"custom","beam":150.0,"field":180.0,"hot":0.0,"peakCd":900.0,"peakSlider":0.34849,"watts":24.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.12},{"a":35,"v":0.4},{"a":62,"v":0.85},{"a":80,"v":1.0},{"a":95,"v":0.75},{"a":120,"v":0.3},{"a":150,"v":0.06},{"a":180,"v":0.0}]}
 TILT=NONE
 1 6059 1 73 1 1 2 0 0 0
 1 1 24

@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-ELLIPSOIDAL_19
 [LUMINAIRE] Ellipsoidal 19
 [OTHER] Theatrical - Standard front-of-house lens
-[_MOJO] {"profile":"spot","beam":19.0,"field":25.0,"hot":0.5,"peakSlider":0.73923,"watts":575.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"spot","beam":19.0,"field":25.0,"hot":0.5,"peakCd":23000.0,"peakSlider":0.73923,"watts":575.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 1991 1 73 1 1 2 0 0 0
 1 1 575

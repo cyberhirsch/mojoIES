@@ -182,6 +182,8 @@ def generator_keywords(profile_label, profile_id, beam, field, hot, peak_cd,
         'beam': round(beam, 3),
         'field': round(field, 3),
         'hot': round(hot, 4),
+        # peakCd is authoritative; peakSlider stays for readers older than it
+        'peakCd': round(peak_cd, 4),
         'peakSlider': round(cd_to_peak_slider(peak_cd), 5),
         'watts': round(watts, 3),
         'vmax': int(v_max),

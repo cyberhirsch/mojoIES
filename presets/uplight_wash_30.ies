@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-UPLIGHT_WASH_30
 [LUMINAIRE] Uplight Wash 30
 [OTHER] Exterior - Facade wash from close in
-[_MOJO] {"profile":"spot","beam":30.0,"field":42.0,"hot":0.4,"peakSlider":0.56452,"watts":20.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"spot","beam":30.0,"field":42.0,"hot":0.4,"peakCd":5400.0,"peakSlider":0.56452,"watts":20.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 1315 1 73 1 1 2 0 0 0
 1 1 20

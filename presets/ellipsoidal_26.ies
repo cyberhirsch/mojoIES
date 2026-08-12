@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-ELLIPSOIDAL_26
 [LUMINAIRE] Ellipsoidal 26
 [OTHER] Theatrical - General cover from mid distance
-[_MOJO] {"profile":"spot","beam":26.0,"field":33.0,"hot":0.5,"peakSlider":0.68361,"watts":575.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"spot","beam":26.0,"field":33.0,"hot":0.5,"peakCd":14500.0,"peakSlider":0.68361,"watts":575.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 2173 1 73 1 1 2 0 0 0
 1 1 575

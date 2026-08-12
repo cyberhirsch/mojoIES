@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-TWIN_LOBE_BATWING
 [LUMINAIRE] Twin Lobe Batwing
 [OTHER] Studio & FX - Two lobes either side of nadir
-[_MOJO] {"profile":"batwing","beam":74.0,"field":122.0,"hot":0.5,"peakSlider":0.46674,"watts":250.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"batwing","beam":74.0,"field":122.0,"hot":0.5,"peakCd":2400.0,"peakSlider":0.46674,"watts":250.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 4816 1 73 1 1 2 0 0 0
 1 1 250

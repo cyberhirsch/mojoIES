@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-PINSPOT_5
 [LUMINAIRE] Pinspot 5
 [OTHER] Theatrical - Tight specular accent, hard edge
-[_MOJO] {"profile":"narrow","beam":5.0,"field":8.0,"hot":0.7,"peakSlider":0.85879,"watts":30.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"narrow","beam":5.0,"field":8.0,"hot":0.7,"peakCd":62000.0,"peakSlider":0.85879,"watts":30.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 584 1 73 1 1 2 0 0 0
 1 1 30

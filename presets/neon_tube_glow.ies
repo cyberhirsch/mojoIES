@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-NEON_TUBE_GLOW
 [LUMINAIRE] Neon Tube Glow
 [OTHER] Decorative - Soft omnidirectional glow, front-weighted
-[_MOJO] {"profile":"custom","beam":150.0,"field":180.0,"hot":0.0,"peakSlider":0.19878,"watts":30.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":1.0},{"a":55,"v":0.86},{"a":90,"v":0.62},{"a":125,"v":0.4},{"a":180,"v":0.26}]}
+[_MOJO] {"profile":"custom","beam":150.0,"field":180.0,"hot":0.0,"peakCd":260.0,"peakSlider":0.19878,"watts":30.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":1.0},{"a":55,"v":0.86},{"a":90,"v":0.62},{"a":125,"v":0.4},{"a":180,"v":0.26}]}
 TILT=NONE
 1 2049 1 73 1 1 2 0 0 0
 1 1 30

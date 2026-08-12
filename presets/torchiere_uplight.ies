@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-TORCHIERE_UPLIGHT
 [LUMINAIRE] Torchiere Uplight
 [OTHER] Decorative - Throws almost everything at the ceiling
-[_MOJO] {"profile":"custom","beam":120.0,"field":180.0,"hot":0.0,"peakSlider":0.41008,"watts":100.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.04},{"a":45,"v":0.08},{"a":85,"v":0.28},{"a":120,"v":0.7},{"a":150,"v":0.96},{"a":180,"v":1.0}]}
+[_MOJO] {"profile":"custom","beam":120.0,"field":180.0,"hot":0.0,"peakCd":1500.0,"peakSlider":0.41008,"watts":100.0,"vmax":180,"step":2.5,"curveMode":"smooth","points":[{"a":0,"v":0.04},{"a":45,"v":0.08},{"a":85,"v":0.28},{"a":120,"v":0.7},{"a":150,"v":0.96},{"a":180,"v":1.0}]}
 TILT=NONE
 1 7908 1 73 1 1 2 0 0 0
 1 1 100

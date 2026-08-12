@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-BEAUTY_DISH
 [LUMINAIRE] Beauty Dish
 [OTHER] Film & TV - Slight centre dip with a bright ring
-[_MOJO] {"profile":"batwing","beam":46.0,"field":82.0,"hot":0.9,"peakSlider":0.55997,"watts":600.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"batwing","beam":46.0,"field":82.0,"hot":0.9,"peakCd":5200.0,"peakSlider":0.55997,"watts":600.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 4621 1 73 1 1 2 0 0 0
 1 1 600

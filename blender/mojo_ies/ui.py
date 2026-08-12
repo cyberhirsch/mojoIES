@@ -33,6 +33,10 @@ class MOJOIES_PT_main(MOJOIES_PT_base, Panel):
         props = context.scene.mojo_ies
 
         row = layout.row(align=True)
+        row.menu('MOJOIES_MT_gallery', text="Presets", icon='PRESET')
+        row.operator('mojo_ies.save_preset', text="Save Preset", icon='ADD')
+
+        row = layout.row(align=True)
         row.operator('mojo_ies.import_ies', icon='FILEBROWSER')
         row.operator('mojo_ies.export_ies', icon='EXPORT')
 
@@ -174,6 +178,10 @@ class MOJOIES_PT_light(Panel):
         layout = self.layout
         props = context.scene.mojo_ies
         layout.use_property_split = True
+
+        row = layout.row(align=True)
+        row.menu('MOJOIES_MT_gallery', text="Presets", icon='PRESET')
+        row.operator('mojo_ies.save_preset', text="", icon='ADD')
 
         col = layout.column()
         col.prop(props, 'profile')

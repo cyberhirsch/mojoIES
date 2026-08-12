@@ -6,7 +6,7 @@ IESNA:LM-63-2002
 [LUMCAT] MOJO-MARINE_BEACON
 [LUMINAIRE] Marine Beacon
 [OTHER] Exterior - Extremely tight long-range beam
-[_MOJO] {"profile":"narrow","beam":4.0,"field":7.0,"hot":1.0,"peakSlider":1.0,"watts":250.0,"vmax":180,"step":2.5}
+[_MOJO] {"profile":"narrow","beam":4.0,"field":7.0,"hot":1.0,"peakCd":320000.0,"peakSlider":1.0,"watts":250.0,"vmax":180,"step":2.5}
 TILT=NONE
 1 1708 1 73 1 1 2 0 0 0
 1 1 250
