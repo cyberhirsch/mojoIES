@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mojo IES</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='10' r='4' fill='%23fff'/%3E%3Cpath d='M16 10 L4 30 H28 Z' fill='%23fff' opacity='0.25'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-color:#000;
+  --text-color:#fff;
+  --dim-text:#666;
+  --border-color:#222;
+  --font-main:'Inter',sans-serif;
+  --font-ui:'Outfit',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:var(--bg-color);
+  color:var(--text-color);
+  font-family:var(--font-main);
+  font-size:13px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#333}
+
+/* ---------- header ---------- */
+header{
+  display:flex;align-items:center;gap:16px;
+  height:52px;padding:0 16px;
+  border-bottom:1px solid var(--border-color);
+  background:#050505;flex-shrink:0;
+}
+.logo{
+  font-family:var(--font-ui);font-weight:600;font-size:17px;
+  letter-spacing:0.1rem;text-transform:uppercase;white-space:nowrap;
+}
+.logo span{font-weight:300;opacity:0.7}
+.tagline{
+  font-size:10px;color:var(--dim-text);
+  text-transform:uppercase;letter-spacing:0.05rem;
+  border-left:1px solid var(--border-color);padding-left:16px;
+}
+header .spacer{flex:1}
+button{
+  font-family:var(--font-ui);font-size:11px;
+  text-transform:uppercase;letter-spacing:0.05rem;
+  background:transparent;color:var(--text-color);
+  border:1px solid var(--border-color);
+  padding:7px 14px;cursor:pointer;
+  transition:border-color 0.15s,background 0.15s;
+}
+button:hover{border-color:#555;background:#111}
+button.primary{border-color:#555}
+button.primary:hover{background:#fff;color:#000;border-color:#fff}
+
+/* ---------- layout ---------- */
+main{display:flex;flex:1;min-height:0}
+#sidebar{
+  width:290px;flex-shrink:0;
+  background:#050505;
+  border-right:1px solid var(--border-color);
+  overflow-y:auto;
+  display:flex;flex-direction:column;
+}
+#workspace{
+  flex:1;min-width:0;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:1fr 200px;
+  gap:1px;background:var(--border-color);
+}
+.panel{background:#000;display:flex;flex-direction:column;min-height:0;min-width:0}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px;background:#0a0a0a;
+  border-bottom:1px solid var(--border-color);flex-shrink:0;
+}
+.panel-head h2{
+  font-family:var(--font-ui);font-weight:400;font-size:10px;
+  color:var(--dim-text);text-transform:uppercase;letter-spacing:0.1rem;
+}
+.panel-head .meta{font-family:var(--font-ui);font-size:10px;color:#888;letter-spacing:0.03rem}
+.panel-head .head-right{display:flex;align-items:center;gap:14px}
+.seg{display:flex;border:1px solid var(--border-color)}
+.seg button{border:none;padding:4px 10px;font-size:9px;color:var(--dim-text);background:transparent}
+.seg button + button{border-left:1px solid var(--border-color)}
+.seg button:hover{background:#111;color:#fff}
+.seg button.on{background:#fff;color:#000}
+.seg.disabled{opacity:0.35;pointer-events:none}
+.panel canvas{flex:1;width:100%;height:100%;display:block;min-height:0}
+#curvePanel{grid-column:1/3}
+#curveCanvas{cursor:crosshair}
+
+/* ---------- sidebar sections ---------- */
+.section{border-bottom:1px solid var(--border-color);padding:14px 16px}
+.section h3{
+  font-family:var(--font-ui);font-weight:400;font-size:10px;
+  color:var(--dim-text);text-transform:uppercase;letter-spacing:0.1rem;
+  margin-bottom:12px;
+}
+.ctl{margin-bottom:12px}
+.ctl:last-child{margin-bottom:0}
+.ctl-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+label{
+  font-family:var(--font-ui);font-size:10px;color:var(--dim-text);
+  text-transform:uppercase;letter-spacing:0.05rem;
+}
+.value-bubble{font-family:var(--font-ui);font-size:11px;color:#888}
+select,input[type="text"]{
+  width:100%;font-family:var(--font-ui);font-size:12px;
+  background:#111;color:var(--text-color);
+  border:1px solid var(--border-color);
+  padding:6px 8px;outline:none;
+}
+select:hover,input[type="text"]:hover{border-color:#555}
+select option{background:#111}
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:2px;background:#222;outline:none;cursor:pointer;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:11px;height:11px;border-radius:50%;
+  background:#fff;cursor:pointer;
+}
+input[type="range"]::-moz-range-thumb{
+  width:11px;height:11px;border-radius:50%;border:none;
+  background:#fff;cursor:pointer;
+}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.button-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+
+/* stats */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#0a0a0a;border:1px solid var(--border-color);padding:8px 10px}
+.stat .k{font-family:var(--font-ui);font-size:9px;color:var(--dim-text);text-transform:uppercase;letter-spacing:0.05rem;margin-bottom:3px}
+.stat .v{font-family:var(--font-ui);font-size:15px;font-weight:400;color:#fff}
+.stat .v small{font-size:9px;color:#666;margin-left:2px}
+
+/* file info */
+#fileSection{display:none}
+#fileInfo{font-size:11px;line-height:1.7;color:#888;word-break:break-word;max-height:180px;overflow-y:auto}
+#fileInfo b{color:#fff;font-weight:500}
+#fileInfo .kw{color:#666;font-family:var(--font-ui);font-size:9px;text-transform:uppercase;letter-spacing:0.05rem;margin-right:6px}
+
+footer{
+  height:26px;flex-shrink:0;display:flex;align-items:center;gap:16px;
+  padding:0 16px;border-top:1px solid var(--border-color);
+  background:#050505;font-family:var(--font-ui);
+  font-size:9px;color:#444;text-transform:uppercase;letter-spacing:0.05rem;
+}
+footer .spacer{flex:1}
+
+/* drag overlay */
+#dropOverlay{
+  position:fixed;inset:0;display:none;
+  background:rgba(0,0,0,0.85);backdrop-filter:blur(5px);
+  z-index:100;align-items:center;justify-content:center;
+}
+#dropOverlay.on{display:flex}
+#dropOverlay .box{
+  border:1px dashed #555;padding:40px 80px;
+  font-family:var(--font-ui);font-size:13px;letter-spacing:0.1rem;
+  text-transform:uppercase;color:#fff;
+}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MOJO<span>IES</span></div>
+  <div class="tagline">Photometric Profile Generator</div>
+  <div class="spacer"></div>
+  <button id="btnOpen">Open</button>
+  <button id="btnSave" class="primary">Save .IES</button>
+  <input type="file" id="fileInput" accept=".ies,.IES,.txt" class="hidden">
+</header>
+
+<main>
+  <aside id="sidebar">
+
+    <div class="section">
+      <h3>Profile</h3>
+      <div class="ctl">
+        <select id="selProfile">
+          <option value="narrow">Narrow Spot</option>
+          <option value="spot" selected>Spot</option>
+          <option value="flood">Flood</option>
+          <option value="wide">Wide Flood</option>
+          <option value="uniform">Uniform Pool</option>
+          <option value="lambert">Lambertian</option>
+          <option value="batwing">Batwing</option>
+          <option value="donut">Donut / Ring</option>
+          <option value="custom">Custom Curve</option>
+          <option value="loaded" hidden>&mdash; Loaded File &mdash;</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section" id="paramSection">
+      <h3>Parameters</h3>
+      <div class="ctl" id="ctlBeam">
+        <div class="ctl-row"><label>Beam Angle</label><span class="value-bubble" id="valBeam"></span></div>
+        <input type="range" id="inBeam" min="4" max="170" step="1" value="26">
+      </div>
+      <div class="ctl" id="ctlField">
+        <div class="ctl-row"><label>Field Angle</label><span class="value-bubble" id="valField"></span></div>
+        <input type="range" id="inField" min="5" max="180" step="1" value="38">
+      </div>
+      <div class="ctl" id="ctlHot">
+        <div class="ctl-row"><label>Hotspot</label><span class="value-bubble" id="valHot"></span></div>
+        <input type="range" id="inHot" min="0" max="3" step="0.05" value="0.5">
+      </div>
+      <div class="ctl">
+        <div class="ctl-row"><label>Peak Intensity</label><span class="value-bubble" id="valPeak"></span></div>
+        <input type="range" id="inPeak" min="0" max="1" step="0.001" value="0.55">
+      </div>
+      <div class="ctl">
+        <div class="ctl-row"><label>Input Watts</label><span class="value-bubble" id="valWatts"></span></div>
+        <input type="range" id="inWatts" min="1" max="500" step="1" value="40">
+      </div>
+    </div>
+
+    <div class="section" id="outputSection">
+      <h3>Output Grid</h3>
+      <div class="row-2">
+        <div class="ctl">
+          <div class="ctl-row"><label>V Range</label></div>
+          <select id="selRange">
+            <option value="90">0 &ndash; 90&deg;</option>
+            <option value="180" selected>0 &ndash; 180&deg;</option>
+          </select>
+        </div>
+        <div class="ctl">
+          <div class="ctl-row"><label>V Step</label></div>
+          <select id="selStep">
+            <option value="1">1&deg;</option>
+            <option value="2.5" selected>2.5&deg;</option>
+            <option value="5">5&deg;</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="fileSection">
+      <h3>Loaded File</h3>
+      <div id="fileInfo"></div>
+      <div class="button-row">
+        <button id="btnBake">Edit Curve</button>
+        <button id="btnCloseFile">Close File</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Preview</h3>
+      <div class="ctl">
+        <div class="ctl-row"><label>Exposure</label><span class="value-bubble" id="valExp"></span></div>
+        <input type="range" id="inExp" min="-3" max="3" step="0.05" value="0">
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Photometrics</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="k">Luminous Flux</div><div class="v" id="stFlux">&mdash;<small>lm</small></div></div>
+        <div class="stat"><div class="k">Peak Candela</div><div class="v" id="stPeak">&mdash;<small>cd</small></div></div>
+        <div class="stat"><div class="k">Beam 50%</div><div class="v" id="stBeam">&mdash;<small>&deg;</small></div></div>
+        <div class="stat"><div class="k">Field 10%</div><div class="v" id="stField">&mdash;<small>&deg;</small></div></div>
+      </div>
+    </div>
+
+  </aside>
+
+  <section id="workspace">
+    <div class="panel">
+      <div class="panel-head"><h2>Polar Distribution</h2><div class="meta" id="polarMeta"></div></div>
+      <canvas id="polarCanvas"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Beam Render</h2><div class="meta">wall &asymp; 4 m</div></div>
+      <canvas id="renderCanvas"></canvas>
+    </div>
+    <div class="panel" id="curvePanel">
+      <div class="panel-head">
+        <h2>Intensity Curve</h2>
+        <div class="head-right">
+          <div class="seg" id="curveModeSeg">
+            <button data-mode="smooth" class="on">Smooth</button>
+            <button data-mode="bezier">Bezier</button>
+          </div>
+          <div class="meta" id="curveMeta">drag to edit &middot; double-click to add / remove</div>
+        </div>
+      </div>
+      <canvas id="curveCanvas"></canvas>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>MOJO IES v1.0</span>
+  <span>IESNA LM-63-2002</span>
+  <div class="spacer"></div>
+  <span>Drag &amp; drop an .ies file anywhere to open</span>
+</footer>
+
+<div id="dropOverlay"><div class="box">Drop .IES file</div></div>
+
+<script>
+'use strict';
+/* ============================================================
+   mojo IES — single-file IES (LM-63-2002) generator & viewer
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180, R2D = 180/Math.PI;
+const clamp = (x,a,b)=>Math.min(b,Math.max(a,x));
+const smooth = t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+
+/* ---------- state ---------- */
+const state = {
+  profile:'spot',
+  beam:26, field:38, hot:0.5,
+  peakSlider:0.55,           // log-mapped 50..200000 cd
+  watts:40,
+  vmax:180, step:2.5,
+  exposure:0,                // log2
+  curveMode:'smooth',        // 'smooth' (monotone cubic) | 'bezier' (hand-tuned handles)
+  points:[ {a:0,v:1},{a:20,v:0.9},{a:45,v:0.25},{a:70,v:0.04},{a:100,v:0},{a:180,v:0} ],
+  loaded:null,               // parsed IES file, or null
+  photo:null                 // current photometry {vAngles,hAngles,candela[h][v]}
+};
+const peakCd = ()=>Math.round(50*Math.pow(4000,state.peakSlider));
+
+/* ============================================================
+   monotone cubic (PCHIP) interpolation for the custom curve
+   ============================================================ */
+function pchip(points){
+  const n = points.length;
+  const x = points.map(p=>p.a), y = points.map(p=>p.v);
+  if(n===1) return ()=>y[0];
+  const h=[], d=[];
+  for(let i=0;i<n-1;i++){ h.push(x[i+1]-x[i]||1e-6); d.push((y[i+1]-y[i])/(h[i]||1e-6)); }
+  const m = new Array(n);
+  m[0]=d[0]; m[n-1]=d[n-2];
+  for(let i=1;i<n-1;i++){
+    if(d[i-1]*d[i]<=0) m[i]=0;
+    else{
+      const w1=2*h[i]+h[i-1], w2=h[i]+2*h[i-1];
+      m[i]=(w1+w2)/(w1/d[i-1]+w2/d[i]);
+    }
+  }
+  return t=>{
+    if(t<=x[0]) return y[0];
+    if(t>=x[n-1]) return y[n-1];
+    let i=0; while(i<n-2 && t>x[i+1]) i++;
+    const s=(t-x[i])/h[i], s2=s*s, s3=s2*s;
+    return (2*s3-3*s2+1)*y[i] + (s3-2*s2+s)*h[i]*m[i]
+         + (-2*s3+3*s2)*y[i+1] + (s3-s2)*h[i]*m[i+1];
+  };
+}
+
+/* ============================================================
+   bezier mode — each point carries in/out control handles.
+   Handles live in curve space ({a,v}) and are kept x-monotone so
+   the curve stays a function of angle.
+   ============================================================ */
+const HMIN = 0.5;                       // minimum handle reach in degrees
+
+function seedHandles(pts){
+  const n=pts.length;
+  pts.forEach((p,i)=>{
+    const prev=pts[Math.max(0,i-1)], next=pts[Math.min(n-1,i+1)];
+    const span=(next.a-prev.a)||1;
+    const slope=(next.v-prev.v)/span;
+    const inLen=Math.max((p.a-prev.a)/3, HMIN), outLen=Math.max((next.a-p.a)/3, HMIN);
+    if(!p.hi) p.hi={a:p.a-inLen,  v:p.v-slope*inLen};
+    if(!p.ho) p.ho={a:p.a+outLen, v:p.v+slope*outLen};
+  });
+  clampHandles(pts);
+  return pts;
+}
+function clampHandles(pts){
+  pts.forEach((p,i)=>{
+    const prevA = i>0 ? pts[i-1].a : p.a;
+    const nextA = i<pts.length-1 ? pts[i+1].a : p.a;
+    if(p.hi){ p.hi.a=clamp(p.hi.a, prevA, p.a); p.hi.v=clamp(p.hi.v,-0.5,1.5); }
+    if(p.ho){ p.ho.a=clamp(p.ho.a, p.a, nextA); p.ho.v=clamp(p.ho.v,-0.5,1.5); }
+  });
+}
+/* mirror the opposite handle around its anchor, preserving its own length */
+function mirrorHandle(p, moved){
+  const other = moved==='ho' ? 'hi' : 'ho';
+  if(!p[other]||!p[moved]) return;
+  const dx=p[moved].a-p.a, dy=p[moved].v-p.v;
+  const len=Math.hypot(dx,dy)||1e-9;
+  const oLen=Math.hypot(p[other].a-p.a, p[other].v-p.v)||len;
+  p[other].a = p.a - dx/len*oLen;
+  p[other].v = p.v - dy/len*oLen;
+}
+const bez1=(a,b,c,d,t)=>{
+  const s=1-t;
+  return s*s*s*a + 3*s*s*t*b + 3*s*t*t*c + t*t*t*d;
+};
+function bezierEval(points){
+  const pts=seedHandles(points.slice().sort((a,b)=>a.a-b.a));
+  const n=pts.length;
+  if(n<2) return ()=>n?pts[0].v:0;
+  return theta=>{
+    if(theta<=pts[0].a) return pts[0].v;
+    if(theta>=pts[n-1].a) return pts[n-1].v;
+    let i=0; while(i<n-2 && theta>pts[i+1].a) i++;
+    const p0=pts[i], p1=pts[i+1];
+    const x0=p0.a, x1=p0.ho.a, x2=p1.hi.a, x3=p1.a;
+    let lo=0, hi=1, t=0.5;
+    for(let k=0;k<24;k++){                 // bisect x(t) = theta
+      t=(lo+hi)/2;
+      (bez1(x0,x1,x2,x3,t) < theta) ? lo=t : hi=t;
+    }
+    return bez1(p0.v, p0.ho.v, p1.hi.v, p1.v, t);
+  };
+}
+const curveEval = pts => state.curveMode==='bezier' ? bezierEval(pts) : pchip(pts);
+
+/* ============================================================
+   analytic profile models — relative intensity 0..1 vs theta
+   ============================================================ */
+function relIntensity(theta){
+  const hb = state.beam/2, hf = Math.max(state.field, state.beam+1)/2;
+  switch(state.profile){
+    case 'lambert':
+      return theta<90 ? Math.cos(theta*D2R) : 0;
+    case 'batwing': {
+      const dip = clamp(0.65-0.2*state.hot, 0.05, 0.9);
+      if(theta<=hb){
+        const r = Math.sin(clamp(theta/hb,0,1)*Math.PI/2);
+        return dip + (1-dip)*r*r;
+      }
+      return theta>=hf ? 0 : smooth((hf-theta)/(hf-hb));
+    }
+    case 'donut': {
+      const ring = hb, sigma = Math.max((hf-hb)/2, 2);
+      return Math.exp(-0.5*Math.pow((theta-ring)/sigma, 2));
+    }
+    case 'custom':
+    case 'loaded':
+      return clamp(state._customEval ? state._customEval(theta) : 0, 0, 1);
+    default: { // cone family: narrow / spot / flood / wide / uniform
+      if(theta>=hf) return 0;
+      const base = theta<=hb ? 1 : smooth((hf-theta)/(hf-hb));
+      const shape = Math.pow(Math.cos(clamp(theta/hf,0,1)*Math.PI/2), state.hot);
+      return base*shape;
+    }
+  }
+}
+
+const PRESETS = {
+  narrow: {beam:10, field:16, hot:0.6},
+  spot:   {beam:26, field:38, hot:0.5},
+  flood:  {beam:70, field:100, hot:0.3},
+  wide:   {beam:110, field:150, hot:0.2},
+  uniform:{beam:50, field:56, hot:0},
+  lambert:{beam:120, field:180, hot:0},
+  batwing:{beam:70, field:120, hot:0.5},
+  donut:  {beam:60, field:90, hot:0}
+};
+
+/* ============================================================
+   build unified photometry from generator or loaded file
+   ============================================================ */
+function buildPhoto(){
+  if(state.loaded){ state.photo = state.loaded.photo; return; }
+  if(state.profile==='custom') state._customEval = curveEval(state.points);
+  const V=[], step=state.step;
+  for(let a=0; a<=state.vmax+1e-9; a+=step) V.push(Math.round(a*100)/100);
+  if(V[V.length-1]!==state.vmax) V.push(state.vmax);
+  const pk = peakCd();
+  const C = [V.map(a=>Math.max(0, relIntensity(a))*pk)];
+  state.photo = {vAngles:V, hAngles:[0], candela:C};
+}
+
+/* linear sample of one horizontal plane; zero outside covered range */
+function samplePlane(photo, hIdx, theta){
+  const V=photo.vAngles, C=photo.candela[hIdx], n=V.length;
+  if(theta < V[0])   return V[0]   <= 1   ? C[0]   : 0;
+  if(theta > V[n-1]) return V[n-1] >= 179 ? C[n-1] : 0;
+  let lo=0, hi=n-1;
+  while(hi-lo>1){ const mid=(lo+hi)>>1; (V[mid]<=theta)?lo=mid:hi=mid; }
+  const t=(theta-V[lo])/((V[hi]-V[lo])||1e-9);
+  return C[lo]+(C[hi]-C[lo])*t;
+}
+
+/* ============================================================
+   photometric statistics
+   ============================================================ */
+function computeFlux(photo){
+  const V=photo.vAngles, H=photo.hAngles, C=photo.candela;
+  let phiW=[], sym=1;
+  if(H.length===1) phiW=[2*Math.PI];
+  else{
+    for(let i=0;i<H.length;i++){
+      const a = i===0 ? H[0] : (H[i-1]+H[i])/2;
+      const b = i===H.length-1 ? H[H.length-1] : (H[i]+H[i+1])/2;
+      phiW.push((b-a)*D2R);
+    }
+    const span=H[H.length-1]-H[0];
+    if(Math.abs(span-90)<0.5) sym=4; else if(Math.abs(span-180)<0.5) sym=2;
+  }
+  let flux=0;
+  for(let h=0;h<H.length;h++)
+    for(let v=0;v<V.length;v++){
+      const a = v===0 ? V[0] : (V[v-1]+V[v])/2;
+      const b = v===V.length-1 ? V[V.length-1] : (V[v]+V[v+1])/2;
+      flux += C[h][v]*(Math.cos(a*D2R)-Math.cos(b*D2R))*phiW[h];
+    }
+  return flux*sym;
+}
+
+function maxCandela(photo){
+  let m=0;
+  for(const row of photo.candela) for(const c of row) if(c>m) m=c;
+  return m;
+}
+
+/* beam/field width from plane 0 (mirrored about nadir), full included angle */
+function widthAt(photo, frac){
+  const max=maxCandela(photo); if(max<=0) return 0;
+  const f=t=>samplePlane(photo,0,Math.abs(t));
+  let pkA=0, pkV=-1;
+  for(let t=0;t<=180;t+=0.5){ const v=f(t); if(v>pkV){pkV=v;pkA=t;} }
+  const thr=max*frac;
+  let hi=pkA; while(hi<180 && f(hi)>=thr) hi+=0.25;
+  let lo=pkA; while(lo>-180 && f(lo)>=thr) lo-=0.25;
+  return clamp(hi-lo,0,360);
+}
+
+/* ============================================================
+   IES parsing (LM-63)
+   ============================================================ */
+function parseIES(text){
+  const lines = text.split(/\r\n|\n|\r/);
+  let i=0; const keywords=[]; let tiltLine=null;
+  for(; i<lines.length; i++){
+    const L=lines[i].trim();
+    if(/^TILT\s*=/i.test(L)){ tiltLine=L; i++; break; }
+    if(L) keywords.push(L);
+  }
+  if(tiltLine===null) throw new Error('No TILT= line — not an IES file.');
+  let rest = lines.slice(i).join(' ');
+  const tokens = rest.trim().split(/[\s,]+/).filter(s=>s.length).map(Number);
+  if(tokens.some(isNaN)) throw new Error('Non-numeric data after TILT line.');
+  let p=0; const next=()=>{ if(p>=tokens.length) throw new Error('Unexpected end of data.'); return tokens[p++]; };
+  if(/INCLUDE/i.test(tiltLine)){
+    next();                       // lamp-to-luminaire geometry
+    const nt=next();              // number of tilt angles
+    p += nt*2;                    // angles + multipliers
+  }
+  const nLamps=next(), lumens=next(), mult=next(),
+        nV=next(), nH=next(), ptype=next(), units=next(),
+        w=next(), l=next(), h=next(),
+        ballast=next(), future=next(), watts=next();
+  const V=[]; for(let k=0;k<nV;k++) V.push(next());
+  const H=[]; for(let k=0;k<nH;k++) H.push(next());
+  const C=[];
+  for(let hh=0;hh<nH;hh++){
+    const row=[]; for(let vv=0;vv<nV;vv++) row.push(next()*mult*ballast);
+    C.push(row);
+  }
+  return {
+    keywords, tiltLine, nLamps, lumens, ptype, units,
+    dims:[w,l,h], watts,
+    photo:{vAngles:V, hAngles:H, candela:C}
+  };
+}
+
+/* ============================================================
+   IES export (LM-63-2002)
+   ============================================================ */
+function fmt(n){ return (Math.abs(n)>=100||Number.isInteger(n)) ? String(Math.round(n)) : String(Math.round(n*100)/100); }
+function wrap(nums, per){
+  const out=[]; for(let i=0;i<nums.length;i+=per) out.push(nums.slice(i,i+per).map(fmt).join(' '));
+  return out.join('\n');
+}
+function buildIES(){
+  const ph=state.photo;
+  const flux=Math.round(computeFlux(ph));
+  const today=new Date().toISOString().slice(0,10);
+  let head, watts, ptype=1, units=2, dims=[0,0,0];
+  if(state.loaded){
+    head = state.loaded.keywords.slice();
+    watts = state.loaded.watts; ptype=state.loaded.ptype; units=state.loaded.units; dims=state.loaded.dims;
+    if(!head.length || !/^IESNA/i.test(head[0])) head.unshift('IESNA:LM-63-2002');
+  }else{
+    const name = $('selProfile').selectedOptions[0].textContent.trim();
+    const params = {profile:state.profile, beam:state.beam, field:state.field, hot:state.hot,
+                    peakSlider:state.peakSlider, watts:state.watts, vmax:state.vmax, step:state.step};
+    if(state.profile==='custom'){
+      const rp=n=>Math.round(n*1000)/1000;
+      params.curveMode = state.curveMode;
+      params.points = state.points.map(p=>{
+        const o={a:rp(p.a), v:rp(p.v)};
+        if(state.curveMode==='bezier' && p.hi && p.ho){
+          o.hi=[rp(p.hi.a),rp(p.hi.v)]; o.ho=[rp(p.ho.a),rp(p.ho.v)];
+        }
+        return o;
+      });
+    }
+    head = [
+      'IESNA:LM-63-2002',
+      '[TEST] SYNTHETIC',
+      '[TESTLAB] MOJO IES',
+      '[ISSUEDATE] '+today,
+      '[MANUFAC] MOJO IES',
+      '[LUMCAT] MOJO-'+state.profile.toUpperCase(),
+      '[LUMINAIRE] '+name+' '+state.beam+'deg synthetic profile',
+      '[_MOJO] '+JSON.stringify(params)
+    ];
+    watts = state.watts;
+  }
+  const L=[...head, 'TILT=NONE'];
+  L.push(`1 ${flux} 1 ${ph.vAngles.length} ${ph.hAngles.length} ${ptype} ${units} ${fmt(dims[0])} ${fmt(dims[1])} ${fmt(dims[2])}`);
+  L.push(`1 1 ${fmt(watts)}`);
+  L.push(wrap(ph.vAngles,13));
+  L.push(wrap(ph.hAngles,13));
+  for(const row of ph.candela) L.push(wrap(row,10));
+  return L.join('\n')+'\n';
+}
+
+/* ============================================================
+   canvases
+   ============================================================ */
+function fitCanvas(cv){
+  const dpr=window.devicePixelRatio||1;
+  const r=cv.getBoundingClientRect();
+  const W=Math.max(2,Math.round(r.width*dpr)), H=Math.max(2,Math.round(r.height*dpr));
+  if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w:r.width, h:r.height};
+}
+
+/* ---------- polar diagram ---------- */
+function drawPolar(){
+  const {ctx,w,h}=fitCanvas($('polarCanvas'));
+  ctx.clearRect(0,0,w,h);
+  const ph=state.photo, max=maxCandela(ph);
+  const cx=w/2, cy=h/2, R=Math.min(w,h)/2-30;
+  if(R<20) return;
+  ctx.font='9px Outfit'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  // rings
+  for(let k=1;k<=4;k++){
+    ctx.beginPath(); ctx.arc(cx,cy,R*k/4,0,Math.PI*2);
+    ctx.strokeStyle = k===4 ? '#333' : '#1a1a1a'; ctx.lineWidth=1; ctx.stroke();
+  }
+  // spokes every 30 deg + labels (0 deg at bottom = nadir)
+  for(let a=0;a<360;a+=30){
+    const ang=a*D2R, sx=Math.sin(ang), cyn=Math.cos(ang);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+sx*R, cy+cyn*R);
+    ctx.strokeStyle='#1a1a1a'; ctx.stroke();
+    const lab = a<=180 ? a : 360-a;
+    ctx.fillStyle='#666';
+    ctx.fillText(lab+'°', cx+sx*(R+16), cy+cyn*(R+16));
+  }
+  if(max<=0) return;
+  const planeIdx = h0 => {
+    let best=0,bd=1e9;
+    state.photo.hAngles.forEach((a,i)=>{const d=Math.abs(a-h0); if(d<bd){bd=d;best=i;}});
+    return {i:best, d:bd};
+  };
+  const tracePlane=(iRight,iLeft)=>{
+    ctx.beginPath();
+    for(let t=180;t>=0;t-=0.5){
+      const r=samplePlane(ph,iLeft,t)/max*R;
+      const x=cx-Math.sin(t*D2R)*r, y=cy+Math.cos(t*D2R)*r;
+      t===180?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    for(let t=0;t<=180;t+=0.5){
+      const r=samplePlane(ph,iRight,t)/max*R;
+      ctx.lineTo(cx+Math.sin(t*D2R)*r, cy+Math.cos(t*D2R)*r);
+    }
+  };
+  // secondary plane (90 deg) dashed, if distinct
+  const p90=planeIdx(90);
+  if(ph.hAngles.length>1 && p90.d<45){
+    ctx.setLineDash([4,4]);
+    tracePlane(p90.i,p90.i);
+    ctx.strokeStyle='#666'; ctx.lineWidth=1; ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // primary plane 0 (left side: 180-plane if present)
+  const p0=planeIdx(0), p180=planeIdx(180);
+  const left = (ph.hAngles.length>1 && p180.d<45) ? p180.i : p0.i;
+  tracePlane(p0.i,left);
+  ctx.fillStyle='rgba(255,255,255,0.06)'; ctx.fill();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+  $('polarMeta').textContent = '100% = '+fmtCd(max)+' cd';
+}
+
+/* ---------- beam render ---------- */
+function drawRender(){
+  const cv=$('renderCanvas');
+  const r=cv.getBoundingClientRect();
+  const W=Math.max(2,Math.round(r.width*0.6)), H=Math.max(2,Math.round(r.height*0.6));
+  const off=drawRender.off||(drawRender.off=document.createElement('canvas'));
+  off.width=W; off.height=H;
+  const ph=state.photo, max=maxCandela(ph);
+  const octx=off.getContext('2d');
+  const img=octx.createImageData(W,H), d=img.data;
+  const lx=W/2, ly=H*0.12;
+  const mpp=4/H;                       // metres per pixel (wall ~4 m tall)
+  const exp=Math.pow(2,state.exposure);
+  const p0=0;
+  let pL=0;
+  if(ph.hAngles.length>1){
+    let bd=1e9; ph.hAngles.forEach((a,i)=>{const dd=Math.abs(a-180); if(dd<bd){bd=dd;pL=i;}});
+    if(Math.abs(ph.hAngles[pL]-180)>45) pL=0;
+  }
+  for(let y=0;y<H;y++){
+    const dy=(y-ly);
+    for(let x=0;x<W;x++){
+      const dx=x-lx;
+      const rp=Math.sqrt(dx*dx+dy*dy);
+      let v=0;
+      if(max>0&&rp>1){
+        const theta=Math.atan2(Math.abs(dx),dy)*R2D;
+        const cd=samplePlane(ph, dx>=0?p0:pL, theta);
+        const rm=rp*mpp;
+        const E=(cd/max)*(0.5625/(rm*rm));   // ref 0.75 m
+        v=1-Math.exp(-E*exp*3);
+      }
+      const g=Math.round(Math.pow(clamp(v,0,1),1/2.2)*255);
+      const k=(y*W+x)*4;
+      d[k]=g; d[k+1]=g; d[k+2]=g; d[k+3]=255;
+    }
+  }
+  octx.putImageData(img,0,0);
+  const {ctx,w,h}=fitCanvas(cv);
+  ctx.imageSmoothingEnabled=true;
+  ctx.clearRect(0,0,w,h);
+  ctx.drawImage(off,0,0,w,h);
+  // fixture marker
+  ctx.fillStyle='#fff';
+  ctx.fillRect(w/2-3, h*0.12-3, 6, 6);
+}
+
+/* ---------- curve editor ---------- */
+const CM={l:34,r:14,t:12,b:22};
+function curveGeom(){
+  const r=$('curveCanvas').getBoundingClientRect();
+  return {w:r.width,h:r.height, x0:CM.l, x1:r.width-CM.r, y0:r.height-CM.b, y1:CM.t};
+}
+const aToX=(g,a)=>g.x0+(a/state.vmax)*(g.x1-g.x0);
+const vToY=(g,v)=>g.y0+(v)*(g.y1-g.y0);
+const xToA=(g,x)=>clamp((x-g.x0)/(g.x1-g.x0),0,1)*state.vmax;
+const yToV=(g,y)=>clamp((y-g.y0)/(g.y1-g.y0),0,1);
+
+function drawCurve(){
+  const {ctx,w,h}=fitCanvas($('curveCanvas'));
+  ctx.clearRect(0,0,w,h);
+  const g=curveGeom();
+  ctx.font='9px Outfit';
+  // grid
+  for(let a=0;a<=state.vmax;a+=30){
+    const x=aToX(g,a);
+    ctx.strokeStyle='#1a1a1a'; ctx.beginPath(); ctx.moveTo(x,g.y1); ctx.lineTo(x,g.y0); ctx.stroke();
+    ctx.fillStyle='#666'; ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText(a+'°', x, g.y0+6);
+  }
+  for(let v=0;v<=1.001;v+=0.25){
+    const y=vToY(g,v);
+    ctx.strokeStyle=v===0?'#333':'#1a1a1a';
+    ctx.beginPath(); ctx.moveTo(g.x0,y); ctx.lineTo(g.x1,y); ctx.stroke();
+    ctx.fillStyle='#666'; ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.fillText(Math.round(v*100)+'%', g.x0-6, y);
+  }
+  // curve — from current photometry plane 0, normalised
+  const ph=state.photo, max=maxCandela(ph);
+  if(max>0){
+    ctx.beginPath();
+    for(let t=0;t<=state.vmaxDraw();t+=0.5){
+      const x=aToX(g,t), y=vToY(g, samplePlane(ph,0,t)/max);
+      t===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+  }
+  // points and, in bezier mode, their control handles
+  if(state.profile==='custom' && !state.loaded){
+    const eq = (t,o) => !!o && o.p===t.p && o.k===t.k;
+    const hot = t => eq(t,drag.hit) || eq(t,drag.hover);
+    if(state.curveMode==='bezier'){
+      seedHandles(state.points);
+      for(const p of state.points){
+        const px=aToX(g,p.a), py=vToY(g,p.v);
+        for(const k of ['hi','ho']){
+          const hh=p[k]; if(!hh) continue;
+          const hx=aToX(g,hh.a), hy=vToY(g,hh.v);
+          ctx.strokeStyle='#444'; ctx.lineWidth=1;
+          ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(hx,hy); ctx.stroke();
+          ctx.beginPath(); ctx.arc(hx,hy,3.5,0,Math.PI*2);
+          ctx.fillStyle = hot({p,k}) ? '#fff' : '#000';
+          ctx.fill(); ctx.strokeStyle='#888'; ctx.stroke();
+        }
+      }
+    }
+    for(const p of state.points){
+      const x=aToX(g,p.a), y=vToY(g,p.v);
+      ctx.fillStyle = hot({p,k:'pt'}) ? '#fff':'#000';
+      ctx.strokeStyle='#fff'; ctx.lineWidth=1;
+      ctx.fillRect(x-4,y-4,8,8); ctx.strokeRect(x-4,y-4,8,8);
+    }
+    $('curveMeta').textContent = state.curveMode==='bezier'
+      ? 'drag points & handles · alt-drag breaks tangent · double-click to add / remove'
+      : 'drag to edit · double-click to add / remove';
+  }else{
+    $('curveMeta').textContent = state.loaded ? 'read-only · use EDIT CURVE to modify' : 'click curve to convert to custom';
+  }
+}
+state.vmaxDraw = ()=> state.loaded
+  ? state.photo.vAngles[state.photo.vAngles.length-1]<=90 && state.vmax===180 ? 180 : state.vmax
+  : state.vmax;
+
+/* curve interaction — a "hit" is {p, k} where k is 'pt' | 'hi' | 'ho' */
+const drag={hit:null,hover:null,alt:false};
+function pickHit(mx,my){
+  const g=curveGeom();
+  const near=(a,v)=>Math.abs(aToX(g,a)-mx)<7 && Math.abs(vToY(g,v)-my)<7;
+  for(const p of state.points) if(near(p.a,p.v)) return {p,k:'pt'};
+  if(state.curveMode==='bezier'){
+    for(const p of state.points)
+      for(const k of ['ho','hi'])
+        if(p[k] && near(p[k].a,p[k].v)) return {p,k};
+  }
+  return null;
+}
+function bakeCurrentToCustom(){
+  const ph=state.photo, max=maxCandela(ph)||1;
+  const samples=[];
+  const vEnd = state.loaded ? ph.vAngles[ph.vAngles.length-1] : state.vmax;
+  for(let t=0;t<=vEnd;t+=1) samples.push({a:t, v:samplePlane(ph,0,t)/max});
+  state.points = seedHandles(rdp(samples, 0.012));
+  if(state.loaded){
+    state.peakSlider = clamp(Math.log(maxCandela(ph)/50)/Math.log(4000), 0, 1);
+    state.vmax = vEnd<=90 ? 90 : 180;
+    $('selRange').value = String(state.vmax);
+    closeFile(false);
+  }
+  state.profile='custom';
+  $('selProfile').value='custom';
+  syncUI();
+}
+function rdp(pts,eps){
+  if(pts.length<3) return pts.slice();
+  const keep=new Array(pts.length).fill(false);
+  keep[0]=keep[pts.length-1]=true;
+  const nx=p=>({x:p.a/180, y:p.v});
+  (function rec(i0,i1){
+    const A=nx(pts[i0]), B=nx(pts[i1]);
+    const dx=B.x-A.x, dy=B.y-A.y, len=Math.hypot(dx,dy)||1e-9;
+    let mi=-1, md=0;
+    for(let i=i0+1;i<i1;i++){
+      const P=nx(pts[i]);
+      const dist=Math.abs(dy*P.x-dx*P.y+B.x*A.y-B.y*A.x)/len;
+      if(dist>md){md=dist;mi=i;}
+    }
+    if(md>eps && mi>0){ keep[mi]=true; rec(i0,mi); rec(mi,i1); }
+  })(0,pts.length-1);
+  const out=pts.filter((_,i)=>keep[i]).map(p=>({a:p.a,v:Math.round(p.v*1000)/1000}));
+  return out.length>=2?out:pts.slice(0,2);
+}
+
+const curveCv=$('curveCanvas');
+curveCv.addEventListener('pointerdown',e=>{
+  const r=curveCv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  if(state.loaded) return;
+  if(state.profile!=='custom'){ bakeCurrentToCustom(); }
+  drag.hit=pickHit(mx,my);
+  drag.alt=e.altKey;
+  if(drag.hit) curveCv.setPointerCapture(e.pointerId);
+  drawCurve();
+});
+curveCv.addEventListener('pointermove',e=>{
+  const r=curveCv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  if(drag.hit){
+    const g=curveGeom(), {p,k}=drag.hit;
+    if(k==='pt'){
+      const i=state.points.indexOf(p);
+      const lo=i>0?state.points[i-1].a+0.5:0;
+      const hi=i<state.points.length-1?state.points[i+1].a-0.5:state.vmax;
+      const na=clamp(xToA(g,mx),lo,hi), nv=yToV(g,my);
+      const da=na-p.a, dv=nv-p.v;
+      for(const h of ['hi','ho']) if(p[h]){ p[h].a+=da; p[h].v+=dv; }   // handles follow the anchor
+      p.a=na; p.v=nv;
+    }else{
+      p[k].a=xToA(g,mx);
+      p[k].v=clamp(yToV(g,my),-0.5,1.5);
+      if(!drag.alt && !e.altKey) mirrorHandle(p,k);
+    }
+    clampHandles(state.points);
+    recompute();
+  }else{
+    const h=(state.profile==='custom'&&!state.loaded)?pickHit(mx,my):null;
+    const same = (!h&&!drag.hover) || (h&&drag.hover&&h.p===drag.hover.p&&h.k===drag.hover.k);
+    if(!same){ drag.hover=h; drawCurve(); }
+    curveCv.style.cursor=h?'grab':'crosshair';
+  }
+});
+window.addEventListener('pointerup',()=>{ if(drag.hit){drag.hit=null; drawCurve();} });
+curveCv.addEventListener('dblclick',e=>{
+  if(state.loaded) return;
+  if(state.profile!=='custom') return;
+  const r=curveCv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  const hit=pickHit(mx,my);
+  if(hit && hit.k==='pt'){
+    if(state.points.length>2) state.points.splice(state.points.indexOf(hit.p),1);
+  }else if(!hit){
+    const g=curveGeom();
+    state.points.push({a:xToA(g,mx), v:yToV(g,my)});
+    state.points.sort((a,b)=>a.a-b.a);
+  }
+  state.points.forEach(p=>{ delete p.hi; delete p.ho; });   // re-seed tangents around the new topology
+  seedHandles(state.points);
+  recompute();
+});
+$('curveModeSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-mode]'); if(!b) return;
+  state.curveMode=b.dataset.mode;
+  if(state.curveMode==='bezier') seedHandles(state.points);
+  syncUI(); recompute();
+});
+
+/* ============================================================
+   stats + UI sync
+   ============================================================ */
+function fmtCd(n){
+  if(n>=10000) return (n/1000).toFixed(1)+'k';
+  return String(Math.round(n));
+}
+function updateStats(){
+  const ph=state.photo;
+  const flux=computeFlux(ph), max=maxCandela(ph);
+  $('stFlux').innerHTML=(flux>=10000?(flux/1000).toFixed(1)+'k':Math.round(flux))+'<small>lm</small>';
+  $('stPeak').innerHTML=fmtCd(max)+'<small>cd</small>';
+  $('stBeam').innerHTML=widthAt(ph,0.5).toFixed(0)+'<small>&deg;</small>';
+  $('stField').innerHTML=widthAt(ph,0.1).toFixed(0)+'<small>&deg;</small>';
+}
+function syncUI(){
+  $('valBeam').textContent=state.beam+'°';
+  $('valField').textContent=Math.max(state.field,state.beam+1)+'°';
+  $('valHot').textContent=state.hot.toFixed(2);
+  $('valPeak').textContent=fmtCd(peakCd())+' cd';
+  $('valWatts').textContent=state.watts+' W';
+  $('valExp').textContent=(state.exposure>=0?'+':'')+state.exposure.toFixed(1)+' EV';
+  $('inBeam').value=state.beam; $('inField').value=Math.max(state.field,state.beam+1);
+  $('inHot').value=state.hot; $('inPeak').value=state.peakSlider; $('inWatts').value=state.watts;
+  const isCustom=state.profile==='custom';
+  ['ctlBeam','ctlField','ctlHot'].forEach(id=>$(id).classList.toggle('hidden', isCustom));
+  $('curveModeSeg').classList.toggle('disabled', !isCustom || !!state.loaded);
+  $('curveModeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.mode===state.curveMode));
+  $('paramSection').classList.toggle('hidden', !!state.loaded);
+  $('outputSection').classList.toggle('hidden', !!state.loaded);
+  $('fileSection').style.display = state.loaded?'block':'none';
+}
+function recompute(){
+  buildPhoto();
+  updateStats();
+  drawPolar(); drawRender(); drawCurve();
+}
+
+/* ============================================================
+   open / save
+   ============================================================ */
+function openText(text, name){
+  let parsed;
+  try{ parsed=parseIES(text); }
+  catch(err){ alert('Could not parse "'+name+'"\n'+err.message); return; }
+  // round-trip: restore generator params if this is a mojo file
+  const mojoKw = parsed.keywords.find(k=>/^\[_MOJO\]/i.test(k));
+  if(mojoKw){
+    try{
+      const p=JSON.parse(mojoKw.replace(/^\[_MOJO\]\s*/i,''));
+      Object.assign(state,{profile:p.profile,beam:p.beam,field:p.field,hot:p.hot,
+        peakSlider:p.peakSlider,watts:p.watts,vmax:p.vmax,step:p.step,loaded:null});
+      state.curveMode = p.curveMode==='bezier' ? 'bezier' : 'smooth';
+      if(p.points) state.points = p.points.map(q=>{
+        const o={a:q.a, v:q.v};
+        if(q.hi&&q.ho){ o.hi={a:q.hi[0],v:q.hi[1]}; o.ho={a:q.ho[0],v:q.ho[1]}; }
+        return o;
+      });
+      $('selProfile').value=p.profile;
+      $('selRange').value=String(p.vmax); $('selStep').value=String(p.step);
+      syncUI(); recompute();
+      return;
+    }catch(e){/* fall through to loaded mode */}
+  }
+  state.loaded=parsed;
+  $('selProfile').value='loaded';
+  const info=[];
+  info.push('<b>'+escapeHtml(name)+'</b>');
+  for(const k of parsed.keywords){
+    const m=k.match(/^\[([^\]]+)\]\s*(.*)$/);
+    if(m && !/^_/.test(m[1])) info.push('<span class="kw">'+escapeHtml(m[1])+'</span>'+escapeHtml(m[2]));
+    else if(!m && !/^IESNA/i.test(k)) info.push(escapeHtml(k));
+  }
+  const ph=parsed.photo;
+  info.push('<span class="kw">GRID</span>'+ph.vAngles.length+' V × '+ph.hAngles.length+' H');
+  $('fileInfo').innerHTML=info.join('<br>');
+  syncUI(); recompute();
+}
+function escapeHtml(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function closeFile(redraw=true){
+  state.loaded=null;
+  if($('selProfile').value==='loaded') $('selProfile').value=state.profile;
+  syncUI();
+  if(redraw) recompute();
+}
+
+$('btnOpen').addEventListener('click',()=>$('fileInput').click());
+$('fileInput').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(t=>openText(t,f.name));
+  e.target.value='';
+});
+$('btnBake').addEventListener('click',bakeCurrentToCustom);
+$('btnCloseFile').addEventListener('click',()=>closeFile());
+
+$('btnSave').addEventListener('click',()=>{
+  const text=buildIES();
+  let fname='mojo_'+state.profile;
+  if(!state.loaded && state.profile!=='custom') fname+='_'+state.beam+'deg';
+  if(state.loaded) fname='mojo_export';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
+  a.download=fname+'.ies';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+
+/* drag & drop */
+let dragDepth=0;
+window.addEventListener('dragenter',e=>{e.preventDefault(); dragDepth++; $('dropOverlay').classList.add('on');});
+window.addEventListener('dragleave',e=>{e.preventDefault(); if(--dragDepth<=0){dragDepth=0;$('dropOverlay').classList.remove('on');}});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>{
+  e.preventDefault(); dragDepth=0; $('dropOverlay').classList.remove('on');
+  const f=e.dataTransfer.files[0]; if(!f) return;
+  f.text().then(t=>openText(t,f.name));
+});
+
+/* ============================================================
+   control wiring
+   ============================================================ */
+$('selProfile').addEventListener('change',e=>{
+  const v=e.target.value;
+  if(v==='loaded') return;
+  if(state.loaded) closeFile(false);
+  state.profile=v;
+  if(PRESETS[v]) Object.assign(state,PRESETS[v]);
+  syncUI(); recompute();
+});
+const bind=(id,key,parse=parseFloat)=>{
+  $(id).addEventListener('input',e=>{
+    state[key]=parse(e.target.value);
+    if(key==='beam'&&state.field<state.beam+1) state.field=state.beam+1;
+    if(key==='field'&&state.field<state.beam+1) state.beam=state.field-1;
+    syncUI(); recompute();
+  });
+};
+bind('inBeam','beam',v=>Math.round(parseFloat(v)));
+bind('inField','field',v=>Math.round(parseFloat(v)));
+bind('inHot','hot');
+bind('inPeak','peakSlider');
+bind('inWatts','watts',v=>Math.round(parseFloat(v)));
+$('inExp').addEventListener('input',e=>{state.exposure=parseFloat(e.target.value); $('valExp').textContent=(state.exposure>=0?'+':'')+state.exposure.toFixed(1)+' EV'; drawRender();});
+$('selRange').addEventListener('change',e=>{state.vmax=parseFloat(e.target.value); recompute();});
+$('selStep').addEventListener('change',e=>{state.step=parseFloat(e.target.value); recompute();});
+
+let rTimer=null;
+const queueRedraw=()=>{clearTimeout(rTimer); rTimer=setTimeout(recompute,80);};
+window.addEventListener('resize',queueRedraw);
+new ResizeObserver(queueRedraw).observe($('workspace'));
+
+/* boot */
+syncUI();
+recompute();
+</script>
+</body>
+</html>

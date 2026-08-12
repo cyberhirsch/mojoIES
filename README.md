@@ -1,1 +1,114 @@
-# mojo-IES
+# mojo IES
+
+A photometric profile generator and viewer in a single HTML file. Build IESNA
+LM-63 light distributions from scratch, open and inspect existing `.ies` files,
+and export profiles for use in Blender, 3ds Max, V-Ray, Corona, Unreal, or any
+other renderer that reads IES.
+
+No install, no build step, no dependencies. Open `index.html` in a browser.
+
+## Why
+
+Real-world IES files are photometric lab measurements, which makes them awkward
+to author. If you want a 24° spot with a slightly softer falloff than the one
+manufacturer file you happen to have, there is normally nothing to do but hunt
+for another download. mojo IES lets you dial the distribution you actually want,
+see what it does to a wall, and write a valid IES file for it.
+
+## Features
+
+**Generate.** Nine starting points — Narrow Spot, Spot, Flood, Wide Flood,
+Uniform Pool, Lambertian, Batwing, Donut/Ring, and Custom Curve — driven by
+beam angle, field angle, hotspot falloff, peak intensity, and lamp wattage.
+
+**Edit the curve directly.** The intensity graph is a curve editor. Clicking any
+preset converts it into a draggable point set, so a preset is a starting shape
+rather than a fixed choice. Two interpolation modes:
+
+- **Smooth** — monotone cubic (PCHIP). Points connect without overshoot, so the
+  curve never rings above a peak or dips below zero between samples. Good for
+  quick shaping.
+- **Bezier** — every point carries in/out control handles. Drag a handle to set
+  the tangent, and the opposite handle mirrors to keep the curve continuous;
+  hold **Alt** while dragging to break the tangent and create a hard corner.
+  Handles are constrained to stay between neighbouring points, so the curve
+  remains a single-valued function of angle.
+
+Double-click adds or removes a point in either mode.
+
+**See it.** Three live views update as you work:
+
+- Polar distribution diagram, normalised to peak candela, with the C0/C180 plane
+  solid and C90 dashed when the file has one.
+- Beam render — an inverse-square wall wash with an exposure control, so you can
+  judge falloff and spill the way you would look at a reference photo.
+- Intensity curve with the editable points.
+
+**Photometrics.** Integrated luminous flux, peak candela, and the 50% beam and
+10% field angles, recomputed on every change. Flux integration accounts for
+quadrant and bilateral symmetry in multi-plane files rather than assuming
+rotational symmetry.
+
+**Open.** Load any LM-63 file with the Open button or by dragging it anywhere
+onto the window. The parser handles `TILT=NONE`, `TILT=INCLUDE` (including the
+embedded tilt table), the candela multiplier and ballast factor, multiple
+horizontal planes, and free-form whitespace and line wrapping. Keywords are
+listed in the sidebar. **Edit Curve** converts a loaded file's distribution into
+an editable point set — the file's curve is simplified to a handful of control
+points, which is a fast way to take a real manufacturer profile and adjust it.
+
+**Save.** Exports LM-63-2002 with computed lumens and correct grid headers.
+Generated files carry a `[_MOJO]` keyword holding the generator parameters, so
+reopening one restores the full editable state — profile, angles, curve mode,
+points, and bezier handles — instead of a frozen candela grid. Other software
+ignores the keyword, and files from other sources open normally.
+
+## Usage
+
+Clone or download, then open `index.html`. That is the whole setup.
+
+```bash
+git clone https://github.com/cyberhirsch/mojoIES.git
+```
+
+Or use it from a local web server if you prefer:
+
+```bash
+python -m http.server 8000
+```
+
+### Getting the file into a renderer
+
+Exported files use photometric type C with metric units, the common case for
+architectural and film fixtures. In Blender, add a point or spot light, enable
+an IES texture node, and load the file. Note that Blender's Cycles IES node
+uses the profile's *shape* and takes brightness from the light's own strength —
+the absolute candela value in the file is normalised away. Renderers that read
+IES photometrically (V-Ray, Corona, Unreal) will use the real candela and
+lumen figures, so the Peak Intensity slider matters there.
+
+### Notes on the model
+
+- The vertical angle grid runs 0–90° or 0–180° at 1°, 2.5°, or 5° steps.
+  0° is nadir, straight down the fixture axis.
+- Generated profiles are rotationally symmetric and written with a single
+  horizontal plane. Loaded files keep whatever plane structure they came with.
+- Beam and field angles reported in the sidebar are measured from the rendered
+  distribution at the 50% and 10% thresholds, so they reflect the actual curve
+  rather than the slider values — useful when the hotspot control has reshaped
+  the falloff.
+
+## Interface
+
+Dark monochrome, no accent colour, sharp corners — an instrument panel rather
+than an app. Type is Inter for text and Outfit for controls, loaded from Google
+Fonts; everything else is self-contained in the one file.
+
+## Compatibility
+
+Any current browser with Canvas 2D and Pointer Events. Tested in Chrome and
+Edge. Files are read and written locally — nothing is uploaded anywhere.
+
+## License
+
+MIT
