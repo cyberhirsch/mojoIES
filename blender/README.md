@@ -1,0 +1,94 @@
+# mojo IES — Blender addon
+
+The web tool ported into Blender, so profiles can be built and applied without
+leaving the scene you are lighting. Same distribution model and the same file
+format handling as `index.html` in the repository root — a profile authored in
+one opens in the other.
+
+## Install
+
+**Blender 4.2 and newer** — zip the `mojo_ies` folder and install it from
+*Edit ▸ Preferences ▸ Add-ons ▸ Install from Disk*:
+
+```bash
+cd blender && zip -r mojo_ies.zip mojo_ies
+```
+
+**Blender 3.x and 4.0/4.1** — the same zip works through the legacy
+*Install…* button, or copy the `mojo_ies` folder straight into your
+`scripts/addons` directory.
+
+Enable **Lighting: mojo IES**. The panel appears in the 3D viewport sidebar
+(`N` key) under the **mojo IES** tab, with a compact version on the light data
+tab of the Properties editor.
+
+Tested against Blender 4.5 LTS, 5.1 and 5.2.
+
+## What it does
+
+**Generate.** The same nine profiles — Narrow Spot, Spot, Flood, Wide Flood,
+Uniform Pool, Lambertian, Batwing, Donut/Ring, Custom Curve — with beam angle,
+field angle, hotspot, peak candela and wattage. Angles are in degrees rather
+than Blender's rotation units, because IES is a degree-based format and the
+numbers here match what goes into the file.
+
+**Edit the curve.** Custom Curve hands the distribution to Blender's own curve
+widget. Point handles set the interpolation, which is how the web version's
+Smooth and Bezier modes map onto Blender: **Auto Clamped** handles behave like
+Smooth (no overshoot between points), **Auto** gives a rounder, freer curve, and
+**Vector** produces straight segments and hard corners. Right-click a point to
+change its handle type. **Bake Distribution** converts whichever profile is
+active — including a loaded file — into editable points.
+
+**Preview.** The polar diagram and the inverse-square beam render are rasterised
+into the panel and update as you drag. Exposure is in stops.
+
+**Photometrics.** Integrated luminous flux, peak candela, and the 50% beam and
+10% field angles, measured from the actual distribution.
+
+**Open.** *File ▸ Import ▸ IES Photometric*, or the Open button in the panel.
+The parser handles `TILT=NONE` and `TILT=INCLUDE` with its embedded tilt table,
+the candela multiplier and ballast factor, and multi-plane files; flux
+integration respects quadrant and bilateral symmetry. Imported files are kept as
+Text datablocks, so they travel inside the .blend. Opening a file that mojo IES
+wrote restores its generator settings rather than a frozen grid.
+
+**Apply to lights.** Wires the current profile into the active light (or every
+selected light) as an IES texture node in **Internal** mode, pointing at a Text
+datablock. Nothing is written to disk and nothing breaks when the .blend moves
+to another machine. The node graph built is:
+
+```
+IES Texture ▸ Multiply (named "IES Gain") ▸ Emission Strength
+```
+
+The gain node gives you a single place to trim brightness without
+touching the profile. Re-applying updates the existing nodes rather than adding
+more.
+
+**Save.** *File ▸ Export ▸ IES Photometric*, writing LM-63-2002 with computed
+lumens. Generated files carry the `[_MOJO]` keyword holding the parameters, so
+they reopen fully editable in either the addon or the web tool.
+
+## Renderer note
+
+IES textures are a **Cycles** feature. EEVEE ignores the node and the light
+falls back to its ordinary shape, so the addon warns when you apply a profile
+while EEVEE is the active engine. Cycles uses the profile's shape and takes
+overall brightness from the light's own Power, so the Peak Intensity value
+matters for the exported file rather than for the viewport.
+
+## Layout
+
+| File | Contents |
+|---|---|
+| `photometry.py` | Distribution model, flux integration, beam/field measurement. No `bpy` imports. |
+| `ies_io.py` | LM-63 parser and writer. No `bpy` imports. |
+| `preview.py` | numpy rasterisers for the polar and beam images. |
+| `core.py` | Curve datablock, loaded-file cache, and the rebuild that keeps everything in step. |
+| `properties.py` | Scene settings. |
+| `operators.py` | Import, export, apply, bake, reset. |
+| `ui.py` | Panels and menu entries. |
+
+The two modules that carry the actual photometry are free of Blender imports and
+can be used from plain Python.

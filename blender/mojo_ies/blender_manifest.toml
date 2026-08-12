@@ -1,0 +1,14 @@
+schema_version = "1.0.0"
+
+id = "mojo_ies"
+version = "1.0.0"
+name = "mojo IES"
+tagline = "Generate, open and apply IES photometric profiles"
+maintainer = "Seb Hirsch <cyberhirsch@gmail.com>"
+type = "add-on"
+
+website = "https://github.com/cyberhirsch/mojoIES"
+tags = ["Lighting", "Import-Export"]
+
+blender_version_min = "4.2.0"
+license = ["SPDX:MIT"]

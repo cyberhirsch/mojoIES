@@ -63,6 +63,14 @@ reopening one restores the full editable state — profile, angles, curve mode,
 points, and bezier handles — instead of a frozen candela grid. Other software
 ignores the keyword, and files from other sources open normally.
 
+## Blender addon
+
+The same tool as a Blender addon lives in [`blender/`](blender), so profiles can
+be generated and wired into a light without leaving the scene. It shares the
+distribution model and the file format handling, and adds direct application to
+Cycles lights as an internal IES texture. See
+[blender/README.md](blender/README.md) for installation and details.
+
 ## Usage
 
 Clone or download, then open `index.html`. That is the whole setup.
