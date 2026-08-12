@@ -7,22 +7,42 @@ one opens in the other.
 
 ## Install
 
-**Blender 4.2 and newer** — zip the `mojo_ies` folder and install it from
-*Edit ▸ Preferences ▸ Add-ons ▸ Install from Disk*:
+**[`mojo_ies.zip`](mojo_ies.zip) is ready to install — you do not need to build
+anything.** Download it from this folder, then in Blender:
+
+1. *Edit ▸ Preferences ▸ Add-ons*
+2. **Blender 4.2 and newer:** the ▾ menu at the top right ▸ *Install from Disk…*
+   **Blender 3.x–4.1:** the *Install…* button
+3. Pick `mojo_ies.zip`
+4. Tick the checkbox next to **mojo IES** to enable it
+
+**Then press `N` in the 3D viewport and click the `mojo IES` tab** down the
+right-hand edge — that vertical tab strip is where the panel lives, and it is
+the step people miss. There is also a compact version at the bottom of the light
+data tab in the Properties editor whenever a light is selected.
+
+To rebuild the zip after changing the source:
 
 ```bash
-cd blender && zip -r mojo_ies.zip mojo_ies
+python blender/build_addon_zip.py
 ```
 
-**Blender 3.x and 4.0/4.1** — the same zip works through the legacy
-*Install…* button, or copy the `mojo_ies` folder straight into your
+That script needs neither Blender nor a `zip` utility, so it behaves the same on
+Windows. Installing from a folder instead also works — copy `mojo_ies` into your
 `scripts/addons` directory.
 
-Enable **Lighting: mojo IES**. The panel appears in the 3D viewport sidebar
-(`N` key) under the **mojo IES** tab, with a compact version on the light data
-tab of the Properties editor.
+Tested by installing the zip into a clean configuration on Blender 4.5 LTS, 5.1
+and 5.2.
 
-Tested against Blender 4.5 LTS, 5.1 and 5.2.
+### If you cannot see it
+
+- **Not in the Add-ons list?** Search for `mojo` with the *Community* filter on,
+  or clear the search box entirely. On 4.2+ check the *Add-ons* tab rather than
+  *Get Extensions*.
+- **Enabled but no panel?** The 3D viewport sidebar is hidden until you press
+  `N`, and the panel is on its own tab, not the Item or Tool tab.
+- **Errors on enable?** Open *Window ▸ Toggle System Console* (Windows) and
+  enable it again — the traceback will name the problem.
 
 ## What it does
 
@@ -134,6 +154,9 @@ matters for the exported file rather than for the viewport.
 | `operators.py` | Import, export, apply, bake, reset. |
 | `gallery.py` | Preset gallery, user-saved presets, curve fitting, asset library. |
 | `assets/` | Generated asset library: 60 catalogued light assets with previews. |
+
+`mojo_ies.zip` alongside them is the packaged addon, rebuilt by
+`build_addon_zip.py`.
 | `preset_data.py` | Generated catalogue — rebuilt by `presets/build_presets.py`. |
 | `ui.py` | Panels and menu entries. |
 

@@ -94,6 +94,11 @@ written.
 
 ## Blender addon
 
+**Install:** download [`blender/mojo_ies.zip`](blender/mojo_ies.zip), then in
+Blender go to *Edit ▸ Preferences ▸ Add-ons ▸ Install from Disk…*, pick the zip,
+and tick **mojo IES**. Press `N` in the 3D viewport and choose the **mojo IES**
+tab on the right-hand edge.
+
 The same tool as a Blender addon lives in [`blender/`](blender), so profiles can
 be generated and wired into a light without leaving the scene. It shares the
 distribution model and the file format handling, and adds direct application to

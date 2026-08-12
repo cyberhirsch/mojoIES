@@ -1,3 +1,5 @@
 __pycache__/
 *.py[cod]
 *.zip
+!blender/mojo_ies.zip
+*.blend1
