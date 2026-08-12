@@ -95,28 +95,52 @@ button.btn-sm:hover{color:#fff}
 .modal-body p{font-size:12px;color:#888;line-height:1.6;margin-bottom:12px}
 
 /* ---------- preset gallery ---------- */
-#gallerySearch{width:210px}
-.gal-group{
-  font-family:var(--font-ui);font-size:9px;color:var(--dim-text);
-  text-transform:uppercase;letter-spacing:0.1rem;
-  padding-bottom:6px;margin:18px 0 10px;border-bottom:1px solid var(--border-color);
+.modal-content.fullscreen{
+  width:calc(100vw - 32px);height:calc(100vh - 32px);
+  max-width:none;max-height:none;
 }
-.gal-group:first-child{margin-top:0}
-.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#gallerySearch{width:190px}
+.gal-bar{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  padding:10px 16px;border-bottom:1px solid var(--border-color);flex-shrink:0;
+}
+.gal-bar .spacer{flex:1}
+.gal-fam{
+  font-family:var(--font-ui);font-size:10px;
+  text-transform:uppercase;letter-spacing:0.05rem;
+  background:transparent;color:var(--dim-text);
+  border:1px solid var(--border-color);padding:5px 10px;cursor:pointer;
+  transition:border-color 0.15s,background 0.15s,color 0.15s;
+}
+.gal-fam:hover{border-color:#555;background:#111;color:#fff}
+.gal-fam.on{background:#fff;color:#000;border-color:#fff}
+.gal-count{
+  font-family:var(--font-ui);font-size:10px;color:var(--dim-text);
+  letter-spacing:0.04rem;white-space:nowrap;
+}
+.gal-grid{
+  display:grid;
+  grid-template-columns:repeat(var(--gal-cols,4),1fr);
+  gap:10px;align-content:start;
+}
 .gal-card{
   position:relative;background:#0a0a0a;border:1px solid var(--border-color);
   padding:8px;cursor:pointer;text-align:left;
   transition:border-color 0.15s,background 0.15s;
 }
 .gal-card:hover{border-color:#666;background:#141414}
-.gal-card canvas{display:block;width:100%;height:74px;background:#000}
+.gal-card canvas{
+  display:block;width:100%;height:var(--gal-thumb-h,150px);background:#000;
+}
 .gal-card .gal-name{
-  font-family:var(--font-ui);font-size:11px;color:#fff;
-  margin-top:7px;line-height:1.3;
+  font-family:var(--font-ui);font-size:12px;color:#fff;
+  margin-top:8px;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .gal-card .gal-meta{
   font-family:var(--font-ui);font-size:9px;color:var(--dim-text);
   text-transform:uppercase;letter-spacing:0.04rem;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .gal-card .gal-del{
   position:absolute;top:4px;right:4px;
@@ -384,13 +408,18 @@ footer .spacer{flex:1}
 <div id="dropOverlay"><div class="box">Drop .IES file</div></div>
 
 <div class="modal" id="galleryModal">
-  <div class="modal-content wide">
+  <div class="modal-content fullscreen">
     <div class="modal-header">
       <h2>Preset Gallery</h2>
       <div class="spacer"></div>
+      <div class="seg" id="galleryView">
+        <button data-view="shaded" class="on">Shaded</button>
+        <button data-view="polar">Polar</button>
+      </div>
       <input type="text" id="gallerySearch" placeholder="Search presets">
       <button id="galleryClose">Close</button>
     </div>
+    <div class="gal-bar" id="galleryFamilies"></div>
     <div class="modal-body" id="galleryBody"></div>
   </div>
 </div>
@@ -1309,105 +1338,213 @@ function applyPreset(e){
   syncUI(); recompute();
 }
 
-/* small polar thumbnail, same geometry as the main diagram */
-function drawThumb(cv, e){
-  const dpr=window.devicePixelRatio||1;
-  const r=cv.getBoundingClientRect();
-  const w=Math.max(40,r.width), h=Math.max(40,r.height);
-  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
-  const ctx=cv.getContext('2d');
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.clearRect(0,0,w,h);
-
-  const p=presetParams(e);
-  const vmax=e.vmax||180;
-  const R=Math.min(w,h)/2-4, cx=w/2, cy=h/2;
+/* a 0..180 lookup of relative intensity for a catalogue entry */
+function presetLut(e, step){
+  const p=presetParams(e), vmax=e.vmax||180;
+  const n=Math.round(180/step)+1, lut=new Float32Array(n);
   let max=0;
-  const vals=[];
-  for(let t=0;t<=180;t+=2){
+  for(let i=0;i<n;i++){
+    const t=i*step;
     const v = t>vmax ? 0 : Math.max(0, relIntensity(t,p));
-    vals.push(v); if(v>max) max=v;
+    lut[i]=v; if(v>max) max=v;
   }
-  ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2);
-  ctx.strokeStyle='#1a1a1a'; ctx.lineWidth=1; ctx.stroke();
-  if(max<=0) return;
+  return {lut, max, step};
+}
+const lutAt=(L,theta)=>L.lut[clamp(Math.round(theta/L.step),0,L.lut.length-1)];
+
+/* shaded beam render — the same inverse-square wash as the main preview */
+function renderShaded(e, w, h){
+  const cv=document.createElement('canvas');
+  cv.width=w; cv.height=h;
+  const ctx=cv.getContext('2d');
+  const L=presetLut(e,0.25);
+  const img=ctx.createImageData(w,h), d=img.data;
+  if(L.max<=0){ ctx.putImageData(img,0,0); return cv; }
+  const lx=w/2, ly=h*0.14, mpp=4/h;
+  for(let y=0;y<h;y++){
+    const dy=y-ly;
+    for(let x=0;x<w;x++){
+      const dx=x-lx;
+      const rp=Math.hypot(dx,dy);
+      let v=0;
+      if(rp>1){
+        const cd=lutAt(L, Math.atan2(Math.abs(dx),dy)*R2D)/L.max;
+        const rm=rp*mpp;
+        v=1-Math.exp(-(cd*(0.5625/(rm*rm)))*3);
+      }
+      const g=Math.round(Math.pow(clamp(v,0,1),1/2.2)*255);
+      const k=(y*w+x)*4;
+      d[k]=g; d[k+1]=g; d[k+2]=g; d[k+3]=255;
+    }
+  }
+  ctx.putImageData(img,0,0);
+  ctx.fillStyle='#fff';
+  ctx.fillRect(Math.round(lx)-2, Math.round(ly)-2, 4, 4);
+  return cv;
+}
+
+/* polar diagram, same geometry as the main one */
+function renderPolar(e, w, h){
+  const cv=document.createElement('canvas');
+  cv.width=w; cv.height=h;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,w,h);
+  const L=presetLut(e,1);
+  const R=Math.min(w,h)/2-6, cx=w/2, cy=h/2;
+  for(let k=1;k<=4;k++){
+    ctx.beginPath(); ctx.arc(cx,cy,R*k/4,0,Math.PI*2);
+    ctx.strokeStyle = k===4 ? '#282828' : '#161616'; ctx.lineWidth=1; ctx.stroke();
+  }
+  if(L.max<=0) return cv;
   ctx.beginPath();
-  for(let i=vals.length-1;i>=0;i--){
-    const t=i*2, rr=vals[i]/max*R;
+  for(let t=180;t>=0;t-=1){
+    const rr=lutAt(L,t)/L.max*R;
     const x=cx-Math.sin(t*D2R)*rr, y=cy+Math.cos(t*D2R)*rr;
-    i===vals.length-1?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    t===180?ctx.moveTo(x,y):ctx.lineTo(x,y);
   }
-  for(let i=0;i<vals.length;i++){
-    const t=i*2, rr=vals[i]/max*R;
+  for(let t=0;t<=180;t+=1){
+    const rr=lutAt(L,t)/L.max*R;
     ctx.lineTo(cx+Math.sin(t*D2R)*rr, cy+Math.cos(t*D2R)*rr);
   }
   ctx.closePath();
   ctx.fillStyle='rgba(255,255,255,0.10)'; ctx.fill();
-  ctx.strokeStyle='#fff'; ctx.lineWidth=1.2; ctx.stroke();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=1.4; ctx.stroke();
+  return cv;
+}
+
+/* thumbnails are expensive enough to be worth keeping; the key carries the
+   pixel size so a resize re-renders rather than stretching */
+const thumbCache=new Map();
+function thumbFor(e, view, w, h){
+  const key=e.name+'|'+view+'|'+w+'x'+h;
+  let cv=thumbCache.get(key);
+  if(!cv){
+    cv = view==='polar' ? renderPolar(e,w,h) : renderShaded(e,w,h);
+    if(thumbCache.size>400) thumbCache.clear();
+    thumbCache.set(key,cv);
+  }
+  return cv;
+}
+/* the shaded pass is per-pixel maths, so it renders at half size and is
+   upscaled — it is a smooth gradient and the difference is not visible, while
+   a full-resolution pass costs about four times as long on a large screen */
+const SHADED_SCALE=0.5;
+function drawThumb(cv, e, view){
+  const dpr=Math.min(window.devicePixelRatio||1, 2);
+  const r=cv.getBoundingClientRect();
+  const w=Math.max(40,Math.round(r.width*dpr)), h=Math.max(30,Math.round(r.height*dpr));
+  cv.width=w; cv.height=h;
+  const ctx=cv.getContext('2d');
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality='high';
+  if(view==='polar'){
+    ctx.drawImage(thumbFor(e,view,w,h),0,0);
+  }else{
+    const sw=Math.max(24,Math.round(w*SHADED_SCALE)), sh=Math.max(16,Math.round(h*SHADED_SCALE));
+    const off=thumbFor(e,view,sw,sh);
+    ctx.drawImage(off,0,0,off.width,off.height,0,0,w,h);
+  }
+}
+
+/* size the grid so exactly GAL_COLS x GAL_ROWS cards fill the visible area */
+const GAL_COLS=4, GAL_ROWS=3;
+const GAL_CHROME=54;        // card padding, name and meta below the canvas
+function sizeGallery(){
+  const body=$('galleryBody');
+  const avail=body.clientHeight - 32;                 // body padding
+  const cardH=(avail - (GAL_ROWS-1)*10)/GAL_ROWS;
+  const thumbH=Math.max(60, Math.floor(cardH - GAL_CHROME));
+  body.style.setProperty('--gal-cols', GAL_COLS);
+  body.style.setProperty('--gal-thumb-h', thumbH+'px');
+}
+
+let galleryView='shaded';       // shaded beam render, or the polar diagram
+let galleryFamily='All';
+
+function galleryEntries(){
+  const mine=userPresets().map(e=>Object.assign({}, e, {family:'My Presets', _user:true}));
+  return mine.concat(PRESET_CATALOG);
+}
+
+function renderFamilyBar(){
+  const bar=$('galleryFamilies');
+  const all=galleryEntries();
+  const families=['All'];
+  all.forEach(e=>{ if(!families.includes(e.family)) families.push(e.family); });
+  if(!families.includes(galleryFamily)) galleryFamily='All';
+
+  bar.innerHTML='';
+  families.forEach(fam=>{
+    const b=document.createElement('button');
+    b.className='gal-fam'+(fam===galleryFamily?' on':'');
+    b.textContent=fam;
+    b.addEventListener('click',()=>{ galleryFamily=fam; renderGallery(); });
+    bar.appendChild(b);
+  });
+  const sp=document.createElement('div'); sp.className='spacer'; bar.appendChild(sp);
+  const count=document.createElement('div'); count.className='gal-count';
+  count.id='galleryCount';
+  bar.appendChild(count);
 }
 
 function renderGallery(){
   const body=$('galleryBody');
   const q=$('gallerySearch').value.trim().toLowerCase();
-  const mine=userPresets().map(e=>Object.assign({}, e, {family:'My Presets', _user:true}));
-  const all=mine.concat(PRESET_CATALOG);
-  const hit=e=>!q || (e.name+' '+e.family+' '+e.profile+' '+(e.note||'')).toLowerCase().includes(q);
-  const shown=all.filter(hit);
+  renderFamilyBar();
+
+  const hit=e=>(!q || (e.name+' '+e.family+' '+e.profile+' '+(e.note||'')).toLowerCase().includes(q))
+              && (galleryFamily==='All' || e.family===galleryFamily);
+  const shown=galleryEntries().filter(hit);
+
+  const count=$('galleryCount');
+  if(count) count.textContent=shown.length+(shown.length===1?' preset':' presets');
 
   body.innerHTML='';
   if(!shown.length){
     body.innerHTML='<div class="gal-empty">No presets match “'+escapeHtml(q)+'”.</div>';
     return;
   }
-  const families=[];
-  shown.forEach(e=>{ if(!families.includes(e.family)) families.push(e.family); });
+  sizeGallery();
 
+  const grid=document.createElement('div');
+  grid.className='gal-grid';
   const pending=[];
-  families.forEach(fam=>{
-    const head=document.createElement('div');
-    head.className='gal-group';
-    head.textContent=fam;
-    body.appendChild(head);
-
-    const grid=document.createElement('div');
-    grid.className='gal-grid';
-    shown.filter(e=>e.family===fam).forEach(e=>{
-      const card=document.createElement('div');
-      card.className='gal-card';
-      card.title=e.note||e.name;
-      const cv=document.createElement('canvas');
-      card.appendChild(cv);
-      const nm=document.createElement('div');
-      nm.className='gal-name'; nm.textContent=e.name;
-      card.appendChild(nm);
-      const meta=document.createElement('div');
-      meta.className='gal-meta';
-      meta.textContent = e.profile==='custom'
-        ? 'Custom · '+fmtCd(e.peak)+' cd'
-        : Math.round(e.beam)+'° · '+fmtCd(e.peak)+' cd';
-      card.appendChild(meta);
-      card.addEventListener('click',()=>{ applyPreset(e); closeModal('galleryModal'); });
-      if(e._user){
-        const del=document.createElement('button');
-        del.className='gal-del'; del.textContent='×';
-        del.title='Delete this preset';
-        del.addEventListener('click',ev=>{
-          ev.stopPropagation();
-          const list=userPresets().filter(u=>u.name!==e.name);
-          if(writeUserPresets(list)) renderGallery();
-        });
-        card.appendChild(del);
-      }
-      grid.appendChild(card);
-      pending.push([cv,e]);
-    });
-    body.appendChild(grid);
+  shown.forEach(e=>{
+    const card=document.createElement('div');
+    card.className='gal-card';
+    card.title=e.note||e.name;
+    const cv=document.createElement('canvas');
+    card.appendChild(cv);
+    const nm=document.createElement('div');
+    nm.className='gal-name'; nm.textContent=e.name;
+    card.appendChild(nm);
+    const meta=document.createElement('div');
+    meta.className='gal-meta';
+    const shape = e.profile==='custom' ? 'Custom' : Math.round(e.beam)+'°';
+    meta.textContent = e.family+' · '+shape+' · '+fmtCd(e.peak)+' cd';
+    card.appendChild(meta);
+    card.addEventListener('click',()=>{ applyPreset(e); closeModal('galleryModal'); });
+    if(e._user){
+      const del=document.createElement('button');
+      del.className='gal-del'; del.textContent='×';
+      del.title='Delete this preset';
+      del.addEventListener('click',ev=>{
+        ev.stopPropagation();
+        const list=userPresets().filter(u=>u.name!==e.name);
+        if(writeUserPresets(list)) renderGallery();
+      });
+      card.appendChild(del);
+    }
+    grid.appendChild(card);
+    pending.push([cv,e]);
   });
+  body.appendChild(grid);
+
   /* the canvases need layout before they can be sized from their box; force
      one reflow and draw synchronously rather than waiting on a frame, which
      never arrives in a backgrounded tab */
   void body.offsetHeight;
-  pending.forEach(([cv,e])=>drawThumb(cv,e));
+  pending.forEach(([cv,e])=>drawThumb(cv,e,galleryView));
 }
 
 function openModal(id){ $(id).classList.add('on'); }
@@ -1416,6 +1553,18 @@ function closeModal(id){ $(id).classList.remove('on'); }
 $('btnGallery').addEventListener('click',()=>{ openModal('galleryModal'); renderGallery(); $('gallerySearch').focus(); });
 $('galleryClose').addEventListener('click',()=>closeModal('galleryModal'));
 $('gallerySearch').addEventListener('input',renderGallery);
+$('galleryView').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-view]'); if(!b) return;
+  galleryView=b.dataset.view;
+  $('galleryView').querySelectorAll('button')
+    .forEach(x=>x.classList.toggle('on', x.dataset.view===galleryView));
+  renderGallery();
+});
+let galResize=null;
+window.addEventListener('resize',()=>{
+  if(!$('galleryModal').classList.contains('on')) return;
+  clearTimeout(galResize); galResize=setTimeout(renderGallery,120);
+});
 
 $('btnSavePreset').addEventListener('click',()=>{
   if(state.loaded){

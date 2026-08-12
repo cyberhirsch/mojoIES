@@ -281,6 +281,60 @@ class MOJOIES_OT_save_preset(Operator):
         return {'FINISHED'}
 
 
+ASSET_LIB_NAME = "mojo IES"
+
+
+def asset_library_dir():
+    """Ships inside the package so it survives being installed from a zip."""
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets')
+
+
+def asset_library_ready():
+    folder = asset_library_dir()
+    return os.path.isfile(os.path.join(folder, 'mojo_ies_lights.blend'))
+
+
+def asset_library_registered():
+    folder = os.path.normcase(os.path.normpath(asset_library_dir()))
+    for lib in bpy.context.preferences.filepaths.asset_libraries:
+        if os.path.normcase(os.path.normpath(bpy.path.abspath(lib.path))) == folder:
+            return lib
+    return None
+
+
+class MOJOIES_OT_register_asset_library(Operator):
+    """Add the shipped light assets to Blender's asset libraries"""
+    bl_idname = 'mojo_ies.register_asset_library'
+    bl_label = "Add Asset Library"
+
+    @classmethod
+    def poll(cls, context):
+        return asset_library_ready()
+
+    def execute(self, context):
+        existing = asset_library_registered()
+        if existing is not None:
+            self.report({'INFO'}, "Already registered as '%s'" % existing.name)
+            return {'CANCELLED'}
+
+        folder = os.path.abspath(asset_library_dir())
+        try:
+            bpy.ops.preferences.asset_library_add(directory=folder)
+        except RuntimeError as err:
+            self.report({'ERROR'}, "Could not add the library: %s" % err)
+            return {'CANCELLED'}
+
+        libs = context.preferences.filepaths.asset_libraries
+        if len(libs):
+            libs[-1].name = ASSET_LIB_NAME
+        if not bpy.context.preferences.use_preferences_save:
+            bpy.ops.wm.save_userpref()
+        self.report({'INFO'},
+                    "Added '%s'. Open an Asset Browser to drag lights in."
+                    % ASSET_LIB_NAME)
+        return {'FINISHED'}
+
+
 class MOJOIES_OT_delete_preset(Operator):
     """Delete one of your saved presets"""
     bl_idname = 'mojo_ies.delete_preset'
@@ -379,6 +433,10 @@ class MOJOIES_MT_gallery(Menu):
             layout.separator()
             layout.menu(MOJOIES_MT_delete.bl_idname, icon='TRASH')
 
+        if asset_library_ready() and asset_library_registered() is None:
+            layout.separator()
+            layout.operator('mojo_ies.register_asset_library', icon='ASSET_MANAGER')
+
 
 class MOJOIES_MT_delete(Menu):
     bl_label = "Delete a Saved Preset"
@@ -395,6 +453,7 @@ CLASSES = (
     MOJOIES_OT_apply_preset,
     MOJOIES_OT_save_preset,
     MOJOIES_OT_delete_preset,
+    MOJOIES_OT_register_asset_library,
     MOJOIES_MT_delete,
     MOJOIES_MT_gallery,
 )

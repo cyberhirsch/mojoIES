@@ -44,12 +44,13 @@ Double-click adds or removes a point in either mode.
   judge falloff and spill the way you would look at a reference photo.
 - Intensity curve with the editable points.
 
-**Preset gallery.** The **Presets** button opens a searchable gallery of the
-sixty shipped profiles, each drawn as a live polar thumbnail so you pick by
-shape rather than by name. **Save Preset** stores the current settings in the
-browser under *My Presets*, alongside the built-in ones, and they can be
-deleted from the same gallery. Saved presets keep the full curve, including
-bezier handles.
+**Preset gallery.** The **Presets** button opens a full-screen gallery of the
+sixty shipped profiles, twelve to a screen, each rendered as a shaded beam so
+you pick by the look of the light rather than by name. Toggle to **Polar** for
+the distribution diagram instead, filter by family, or search. **Save Preset**
+stores the current settings in the browser under *My Presets*, alongside the
+built-in ones, and they can be deleted from the same gallery. Saved presets keep
+the full curve, including bezier handles.
 
 **Photometrics.** Integrated luminous flux, peak candela, and the 50% beam and
 10% field angles, recomputed on every change. Flux integration accounts for
@@ -96,7 +97,9 @@ written.
 The same tool as a Blender addon lives in [`blender/`](blender), so profiles can
 be generated and wired into a light without leaving the scene. It shares the
 distribution model and the file format handling, and adds direct application to
-Cycles lights as an internal IES texture. See
+Cycles lights as an internal IES texture. All sixty presets also ship as
+catalogued **asset browser** lights with rendered previews — drag one into the
+scene and it arrives with its profile already wired. See
 [blender/README.md](blender/README.md) for installation and details.
 
 ## Usage

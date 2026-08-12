@@ -70,6 +70,28 @@ more.
 lumens. Generated files carry the `[_MOJO]` keyword holding the parameters, so
 they reopen fully editable in either the addon or the web tool.
 
+## Asset browser
+
+The sixty profiles also ship as **light assets**. Click **Add Asset Library**
+in the panel once — it registers `mojo_ies/assets` with Blender and saves your
+preferences — then open an Asset Browser and drag a light straight into the
+scene. Each asset is catalogued by family, tagged, described with its measured
+flux, peak candela and beam angle, and carries a rendered beam thumbnail as its
+preview, so you are picking by the shape of the light rather than by name.
+
+They are **point** lights, deliberately: a spot cone would clip the very
+distribution the IES file exists to describe. Power is set from the profile's
+luminous flux at 683 lm/W — the peak luminous efficacy, so it is the physically
+minimal wattage for that light output, and a sensible starting point to scale
+from. Each asset carries its profile as an internal IES texture, so a dragged-in
+light needs no external file and survives being sent to another machine.
+
+Rebuild the library after changing the catalogue:
+
+```bash
+blender -b --factory-startup --python presets/build_assets.py
+```
+
 ## Presets
 
 **Presets** opens the gallery: *Search Presets…* for a type-to-filter list, or
@@ -110,7 +132,8 @@ matters for the exported file rather than for the viewport.
 | `core.py` | Curve datablock, loaded-file cache, and the rebuild that keeps everything in step. |
 | `properties.py` | Scene settings. |
 | `operators.py` | Import, export, apply, bake, reset. |
-| `gallery.py` | Preset gallery, user-saved presets, curve fitting. |
+| `gallery.py` | Preset gallery, user-saved presets, curve fitting, asset library. |
+| `assets/` | Generated asset library: 60 catalogued light assets with previews. |
 | `preset_data.py` | Generated catalogue — rebuilt by `presets/build_presets.py`. |
 | `ui.py` | Panels and menu entries. |
 

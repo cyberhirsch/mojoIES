@@ -1,0 +1,9 @@
+VERSION 1
+
+db7e1220-4aa3-5971-90fd-8ee48647a211:mojo IES:mojo IES
+dcbe977e-19e2-529d-913b-a09b87f04fc6:mojo IES/Theatrical:Theatrical
+171e9682-107d-5b8a-b85f-5700692e4f50:mojo IES/Film & TV:Film & TV
+471fa678-c8cd-5627-bece-c7a1b6f1080f:mojo IES/Studio & FX:Studio & FX
+3d2dfceb-6451-5997-9d64-2034a9a10640:mojo IES/Architectural:Architectural
+05e99bd1-34c1-584e-a5c7-5fc75bb21597:mojo IES/Decorative:Decorative
+3866a3d8-7eaa-5be1-8bf6-359b8048227d:mojo IES/Exterior:Exterior

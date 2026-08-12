@@ -70,6 +70,12 @@ class MOJOIES_PT_main(MOJOIES_PT_base, Panel):
             col.label(text="Target: %s" % light.name, icon='LIGHT')
         col.prop(props, 'apply_on_import')
 
+        from . import gallery
+        if gallery.asset_library_ready() and gallery.asset_library_registered() is None:
+            box = layout.box()
+            box.label(text="Sixty lights ready to drag in", icon='ASSET_MANAGER')
+            box.operator('mojo_ies.register_asset_library', icon='ADD')
+
 
 class MOJOIES_PT_profile(MOJOIES_PT_base, Panel):
     bl_label = "Profile"
